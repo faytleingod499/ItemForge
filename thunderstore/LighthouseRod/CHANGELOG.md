@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3
+- Foghorn twice as loud again (+6 dB).
+
 ## 0.1.2
 - Foghorn twice as loud (+6 dB, amplitude doubled).
 

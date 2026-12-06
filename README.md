@@ -9,7 +9,7 @@ An easy layer on top of **LureRefreshed** for WEBFISHING mod makers. Write your 
 
 ```gdscript
 Forge.register_action("MyMod", "ring", self, "_ring")      # your function gets a ctx (player, item, helpers)
-var horn = Forge.register_sound("MyMod", "horn", "mod://horn.ogg", {"volume_db": -14.0})
+var horn = Forge.register_sound("MyMod", "horn", "mod://horn.ogg", {"volume_db": -8.0})
 Forge.register_rod("MyMod", "my_rod", {"shaft": {"colors": [Color.red, Color.white], "bands": 9},
 	"tip": {"color": Color(1, 0.85, 0.2)}, "line": {"color": Color.white, "glow": 2.0},
 	"on_bite": [self, "_on_bite"]})

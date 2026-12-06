@@ -23,8 +23,8 @@ func _ready():
 		print(PREFIX + "Lure or ItemForge was not found, so the rod was not added.")
 		return
 
-	# 1. the foghorn: (-14 dB), you only hear it when you are close to the rod's owner
-	foghorn = Forge.register_sound(ID, "foghorn", "mod://foghorn.ogg", {"volume_db": -14.0, "max_distance": 30.0})
+	# 1. the foghorn: (-8 dB), you only hear it when you are close to the rod's owner
+	foghorn = Forge.register_sound(ID, "foghorn", "mod://foghorn.ogg", {"volume_db": -8.0, "max_distance": 30.0})
 
 	# 2. add the item through Lure, exactly like any other Lure item (FREE_UNLOCK puts it in your inventory)
 	Lure.add_content(ID, "lighthouse_rod", "mod://lighthouse_rod.tres", [Lure.FLAGS.FREE_UNLOCK])
