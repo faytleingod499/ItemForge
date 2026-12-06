@@ -10,8 +10,8 @@ extends Node
 #  * players without the mod see a normal vanilla item in your hand (see _wire and the C# part of this mod).
 
 const ID = "ItemForge"
-const VERSION = "0.2.0"
-const API_VERSION = 2
+const VERSION = "0.3.0"
+const API_VERSION = 3
 const PREFIX = "[ItemForge] "
 
 # Players without ItemForge get a vanilla item whose custom_name starts with this; ItemForge users decode it.
@@ -309,7 +309,7 @@ func _update_player(p):
 	if is_instance_valid(scene):
 		if scene.get_instance_id() != t.scene_id:
 			t.scene_id = scene.get_instance_id()
-			_style_scene(p, scene, def)
+			_style_scene(p, scene, def, entry.mod)
 	if def.has("line"):
 		_style_line(p, t, def.line)
 
@@ -363,7 +363,7 @@ func _swap_scene_if_needed(p, key):
 	p.hand_bone.add_child(scene)
 	p.item_scene = scene
 
-func _style_scene(p, scene, def):
+func _style_scene(p, scene, def, mod_id = ""):
 	var old = scene.get_node_or_null("ItemForgeFx")
 	if old != null:
 		old.queue_free()
@@ -371,6 +371,7 @@ func _style_scene(p, scene, def):
 	fx.set_script(ForgeFx)
 	fx.name = "ItemForgeFx"
 	scene.add_child(fx)
+	fx.mod_id = mod_id
 	fx.setup(scene, def)
 
 func _style_line(p, t, style):

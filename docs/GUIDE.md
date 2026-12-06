@@ -158,6 +158,7 @@ Every key is optional. Leave one out and that part stays vanilla.
 |---|---|---|
 | `shaft` | `{"colors": [Color, Color], "bands": 9}` or a single `Color` | Paints the rod. Two colours make bands along the length; `bands` is how many |
 | `fittings` | `Color` | Paints the rings and small parts |
+| `reel` | `Color`, `false`, or `{"color", "scale", "metallic", "roughness", "mesh", "offset", "rotation"}` | The reel on the side of the rod (API 3, version 0.3.0). A `Color` paints the game's reel. `false` removes it. In the long form: `scale` resizes it (1.0 = vanilla), `metallic` and `roughness` change its finish, and `mesh` swaps in your own reel (a Mesh, or a path such as `"mod://reel.tres"`). Your mesh's origin sits at the middle of the game's reel, `offset` moves it and `rotation` turns it (degrees). Rod units: 1 unit is about 4 cm, the game's reel is about 4 units across with its axle along x. Without `reel`, the reel follows `fittings` as before |
 | `tip` | `{"color", "energy", "range", "size", "pulse"}` | A glowing bead plus a real light at the end of the rod. `energy` = brightness, `range` = how far the light reaches, `size` = bead size, `pulse` = how fast it breathes (0 = steady) |
 | `line` | `{"color", "glow", "width"}` | Restyles the fishing line while this rod is held. `glow` = how bright it shines, `width` = thickness multiplier (1.0 = vanilla) |
 | `on_equip`, `on_unequip` | `[node, "method"]` | Called when the rod is picked up or put away |
@@ -201,6 +202,17 @@ The third argument is the **vanilla look-alike**: what players without your mod 
 | No ItemForge | A normal vanilla rod (`fishing_rod_simple`, or your `fallback`) and no custom sounds. No error, no missing item |
 
 How it works: when you hold a modded item, the game's "I am holding this" message is changed on its way out. The modded item is swapped for the vanilla look-alike and a tiny hidden tag is added to its name. ItemForge users read the tag and restyle the item; everyone else just sees the vanilla one. This swap is the one small C# patch that comes with ItemForge.
+
+**Custom reels (API 3, version 0.3.0).** The reel is part of the rod model, so a rod that only repaints the shaft keeps the game's grey reel. Add a `reel` key to change it:
+
+```gdscript
+"reel": Color(0.85, 0.1, 0.1),                                  # red reel
+"reel": {"color": Color(0.1, 0.2, 0.9), "scale": 1.3, "metallic": 0.6},   # bigger, shiny blue
+"reel": {"mesh": "mod://my_reel.tres", "offset": Vector3(0, 0, -0.5)},   # your own model
+"reel": false,                                                  # no reel at all
+```
+
+It is drawn on every ItemForge client for every player holding the rod, like the rest of the look (players without the mod see a normal rod). The shared game model is never changed, only the copy this rod uses. If your mod hides the whole rod model and draws its own look (as MagicRods does), the reel goes with it: copy the reel triangles first, as `lightning_fx.gd` in MagicRods does, or let ItemForge paint the rod and skip hiding it.
 
 **Sending a small setting with the item (API 2, version 0.2.0).** If other players should see something that is *your choice* (say, the colour the owner picked), give the rod a `wire_data` function. It returns a short string, and that string rides along in the hidden tag:
 
@@ -246,7 +258,7 @@ The game re-sends the item every few seconds, so a changed string reaches others
 
 ---
 
-## 9. Known limits (version 0.2.0)
+## 9. Known limits (version 0.3.0)
 
 * Rods are painted vanilla rods. A completely new 3D rod model is not supported yet.
 * Custom line colour and glow are only seen by players who have ItemForge.

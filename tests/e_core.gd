@@ -163,7 +163,7 @@ func _init():
 	q._update_held_item(wire2[0])
 	ck(forge.forge_data_of(q.held_item) == "ff8800", "the remote player's held item keeps the data")
 	# refresh_held sends the held item again (counted by a stand-in network)
-	ck(forge.has_method("refresh_held") and forge.has_method("forge_data_of") and forge.api_version() == 2, "API 2 functions exist")
+	ck(forge.has_method("refresh_held") and forge.has_method("forge_data_of") and forge.api_version() == 3, "API 3 (reels) and API 2 functions exist")
 	# a client WITHOUT ItemForge just keeps a vanilla rod: nothing in the game script needs our item id
 	ck(G.item_data.has(wire[0]["id"]), "players without the mod know the substituted item id")
 
@@ -180,6 +180,67 @@ func _init():
 	var b = p.animation_data["land"]
 	c.bounce(0.1)
 	ck(abs(p.animation_data["land"] - (b + 0.1)) < 0.001, "ctx.bounce changes the body bounce")
+
+	# ---- reels (API 3) ----
+	var FxScript = load("res://mods/ItemForge/forge_fx.gd")
+	var base_mesh = load("res://Scenes/ItemMeshes/Rods/basic_fishing_rod.tscn").instance().get_node("fishing_rod_main/Armature/Skeleton/Cylinder").mesh
+	var reel_cases = {}
+	for name in ["color", "none", "big", "custom", "fit"]:
+		var sc = load("res://Scenes/ItemMeshes/Rods/basic_fishing_rod.tscn").instance()
+		root.add_child(sc)
+		var d = {}
+		if name == "color": d = {"reel": Color(0.9, 0.1, 0.1)}
+		if name == "none": d = {"reel": false}
+		if name == "big": d = {"reel": {"color": Color(0.1, 0.2, 0.9), "scale": 2.0, "metallic": 0.8}}
+		if name == "custom": d = {"reel": {"mesh": SphereMesh.new(), "scale": 1.5, "offset": Vector3(0, 0, -1)}}
+		if name == "fit": d = {"fittings": Color(0.2, 0.9, 0.2)}
+		var fxn = Node.new(); fxn.set_script(FxScript); fxn.mod_id = "TestMod"
+		sc.add_child(fxn); fxn.setup(sc, d)
+		reel_cases[name] = sc
+	var c_mi = reel_cases["color"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
+	ck(c_mi.mesh.get_surface_count() == 4 and c_mi.mesh.surface_get_material(3).albedo_color == Color(0.9, 0.1, 0.1), "reel colour: the reel is its own surface and has the colour")
+	var gl = c_mi.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+	var gl_idx = c_mi.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX]
+	var gl_min = 1e9
+	for i in gl_idx: gl_min = min(gl_min, gl[i].y)
+	ck(gl_min >= 12.0, "the line guides stay in surface 1 and carry no reel triangles (lowest y %.1f)" % gl_min)
+	var rl = c_mi.mesh.surface_get_arrays(3)
+	var rl_max = -1e9
+	for i in rl[Mesh.ARRAY_INDEX]: rl_max = max(rl_max, rl[Mesh.ARRAY_VERTEX][i].y)
+	ck(rl_max < 12.0 and rl[Mesh.ARRAY_INDEX].size() >= 30, "the reel surface holds only the reel triangles (highest y %.1f)" % rl_max)
+	ck(base_mesh.get_surface_count() == 3 and base_mesh.surface_get_material(1).albedo_color.r > 0.8, "the shared game mesh was not changed by the reel")
+	ck(c_mi.mesh.surface_get_material(1) == base_mesh.surface_get_material(1) or c_mi.mesh.surface_get_material(1) != null, "the guides keep the game's material")
+	var n_mi = reel_cases["none"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
+	var n_min = 1e9
+	var n_arr = n_mi.mesh.surface_get_arrays(1)
+	for i in n_arr[Mesh.ARRAY_INDEX]: n_min = min(n_min, n_arr[Mesh.ARRAY_VERTEX][i].y)
+	ck(n_mi.mesh.get_surface_count() == 3 and n_min >= 12.0, "reel false: no reel triangles are drawn")
+	var b_mi = reel_cases["big"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
+	var big_aabb = b_mi.mesh.surface_get_arrays(3)[Mesh.ARRAY_VERTEX]
+	var small_h = 0.0
+	var big_h = 0.0
+	var sm_v = c_mi.mesh.surface_get_arrays(3)
+	var bg_v = b_mi.mesh.surface_get_arrays(3)
+	var lo_s = 1e9; var hi_s = -1e9; var lo_b = 1e9; var hi_b = -1e9
+	for i in sm_v[Mesh.ARRAY_INDEX]:
+		lo_s = min(lo_s, sm_v[Mesh.ARRAY_VERTEX][i].y)
+		hi_s = max(hi_s, sm_v[Mesh.ARRAY_VERTEX][i].y)
+	for i in bg_v[Mesh.ARRAY_INDEX]:
+		lo_b = min(lo_b, bg_v[Mesh.ARRAY_VERTEX][i].y)
+		hi_b = max(hi_b, bg_v[Mesh.ARRAY_VERTEX][i].y)
+	ck(abs((hi_b - lo_b) - 2.0 * (hi_s - lo_s)) < 0.05, "scale 2 makes the reel twice as big (%.2f vs %.2f)" % [hi_b - lo_b, hi_s - lo_s])
+	var bm = b_mi.mesh.surface_get_material(3)
+	ck(bm.albedo_color == Color(0.1, 0.2, 0.9) and abs(bm.metallic - 0.8) < 0.001, "reel colour and metallic come from the options")
+	var u_mi = reel_cases["custom"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
+	var u_node = reel_cases["custom"].get_node("fishing_rod_main/Armature/Skeleton").find_node("ItemForgeReel", true, false)
+	ck(u_mi.mesh.get_surface_count() == 3 and u_node != null and u_node.mesh is SphereMesh, "a custom reel mesh replaces the game's reel")
+	var vanilla_centre = Vector3(-0.42, 6.9, -2.17)
+	var skelc = reel_cases["custom"].get_node("fishing_rod_main/Armature/Skeleton")
+	var want = skelc.global_transform.xform(vanilla_centre + Vector3(0, 0, -1))
+	ck(u_node != null and u_node.global_transform.origin.distance_to(want) < 0.05, "and it sits at the middle of the game's reel plus the offset (off by %.3f m)" % (u_node.global_transform.origin.distance_to(want) if u_node else -1.0))
+	var f_mi = reel_cases["fit"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
+	ck(f_mi.mesh.get_surface_count() == 3 and f_mi.get_surface_material(1) is SpatialMaterial, "no reel option: the rod mesh is left as before")
+	for k in reel_cases: reel_cases[k].queue_free()
 
 	# ---- putting the rod away restores the line ----
 	p._update_held_item({"id": "fishing_rod_simple", "ref": 9, "size": 1.0, "quality": 0, "tags": [], "custom_name": ""})

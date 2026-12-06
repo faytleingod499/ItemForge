@@ -25,6 +25,8 @@ void fragment() {
 """
 
 var scene = null
+var mod_id = ""
+var reel_node = null
 var def = {}
 var light = null
 var bead_mat = null
@@ -35,6 +37,7 @@ var time = 0.0
 func setup(s, d):
 	scene = s
 	def = d
+	_reel()
 	_paint()
 	_add_tip()
 
@@ -57,6 +60,134 @@ func _paint():
 			m.albedo_color = fit
 			m.roughness = 0.5
 			mi.set_surface_material(1, m)
+			if mi.mesh.get_surface_count() > REEL_SURFACE and not def.has("reel"):
+				mi.set_surface_material(REEL_SURFACE, m)      # a reel we split off still follows the fittings colour
+
+# ---------------------------------------------------------------------------------------------------------------
+# The reel (API 3). The game's rod mesh has one surface (1) for the line guides AND the reel. To treat the reel on its
+# own we give this one held rod a copy of the mesh where the reel triangles are a surface of their own (REEL_SURFACE).
+# The shared game mesh is never changed. def["reel"]:
+#   Color                      paint the game's reel
+#   false                      no reel at all
+#   {"color": Color, "scale": 1.0, "metallic": 0.3, "roughness": 0.5,
+#    "mesh": Mesh or "mod://file.tres" or "res://...", "offset": Vector3, "rotation": Vector3 (degrees)}
+# With "mesh" the game's reel is removed and your mesh takes its place: its origin sits at the middle of the game's reel,
+# in the rod's own units (1 unit is about 4 cm; the game's reel is roughly 4 units across, its axle along x).
+# ---------------------------------------------------------------------------------------------------------------
+
+const REEL_SURFACE = 3
+const REEL_TOP = 12.0            # rod mesh units: triangles with all three corners below this are the reel
+
+func _reel():
+	if not def.has("reel"):
+		return
+	var spec = def["reel"]
+	var list = []
+	_meshes(scene, list)
+	for mi in list:
+		if mi.mesh == null or mi.mesh.get_surface_count() != 3 or not (mi.mesh is ArrayMesh):
+			continue
+		_split_reel(mi, spec)
+		return
+
+func _split_reel(mi, spec):
+	var src = mi.mesh
+	var guides = src.surface_get_arrays(1)
+	var verts = guides[Mesh.ARRAY_VERTEX]
+	var idx = guides[Mesh.ARRAY_INDEX]
+	if verts == null or idx == null:
+		return
+	var low = PoolIntArray()
+	var high = PoolIntArray()
+	var lo = Vector3(1e9, 1e9, 1e9)
+	var hi = Vector3(-1e9, -1e9, -1e9)
+	for t in range(0, idx.size() - 2, 3):
+		var all_low = true
+		for k in range(3):
+			if verts[idx[t + k]].y >= REEL_TOP:
+				all_low = false
+		for k in range(3):
+			if all_low:
+				low.append(idx[t + k])
+				var v = verts[idx[t + k]]
+				lo = Vector3(min(lo.x, v.x), min(lo.y, v.y), min(lo.z, v.z))
+				hi = Vector3(max(hi.x, v.x), max(hi.y, v.y), max(hi.z, v.z))
+			else:
+				high.append(idx[t + k])
+	if low.size() == 0:
+		return
+	var centre = (lo + hi) * 0.5
+	var cfg = spec if typeof(spec) == TYPE_DICTIONARY else {}
+	var hidden = typeof(spec) == TYPE_BOOL and spec == false
+	var custom = cfg.get("mesh", null)
+	var remove_game_reel = hidden or custom != null
+	var scale = float(cfg.get("scale", 1.0))
+
+	var mesh = ArrayMesh.new()
+	for si in range(3):
+		var arrays = src.surface_get_arrays(si)
+		if si == 1:
+			arrays[Mesh.ARRAY_INDEX] = high
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(si, src.surface_get_material(si))
+	# the reel surface: the same vertices, only the reel triangles (scaled about its middle when asked)
+	var rv = PoolVector3Array(verts)
+	if scale != 1.0:
+		for i in range(rv.size()):
+			if rv[i].y < REEL_TOP:
+				rv[i] = centre + (rv[i] - centre) * scale
+	var ra = src.surface_get_arrays(1)
+	ra[Mesh.ARRAY_VERTEX] = rv
+	ra[Mesh.ARRAY_INDEX] = low
+	if not remove_game_reel:
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ra)
+		var base = src.surface_get_material(1)
+		var m = base.duplicate() if base != null else SpatialMaterial.new()
+		var col = spec if typeof(spec) == TYPE_COLOR else cfg.get("color", null)
+		if col != null and m is SpatialMaterial:
+			m.albedo_color = col
+		if m is SpatialMaterial:
+			if cfg.has("metallic"): m.metallic = float(cfg["metallic"])
+			if cfg.has("roughness"): m.roughness = float(cfg["roughness"])
+		mesh.surface_set_material(REEL_SURFACE, m)
+	mesh.custom_aabb = src.get_aabb()
+	mi.mesh = mesh
+
+	if custom != null:
+		_add_custom_reel(mi, custom, cfg, centre, scale)
+
+func _add_custom_reel(mi, custom, cfg, centre, scale):
+	if typeof(custom) == TYPE_STRING:
+		var path = custom
+		if path.begins_with("mod://"):
+			path = "res://mods/" + mod_id + "/" + path.substr(6)
+		custom = load(path)
+	if not (custom is Mesh):
+		print("[ItemForge] reel mesh could not be loaded, the reel is left out")
+		return
+	var skel = mi.get_parent()
+	if not (skel is Skeleton):
+		return
+	var att = BoneAttachment.new()
+	att.bone_name = skel.get_bone_name(0)
+	skel.add_child(att)
+	var node = MeshInstance.new()
+	node.mesh = custom
+	node.name = "ItemForgeReel"
+	var rot = cfg.get("rotation", Vector3.ZERO)
+	var basis = Basis(Vector3(deg2rad(rot.x), deg2rad(rot.y), deg2rad(rot.z))).scaled(Vector3.ONE * scale)
+	var at = centre + cfg.get("offset", Vector3.ZERO)
+	# the attachment moves by the bone's pose and our numbers are in the rest pose: remove the rest part once
+	var parent = skel.get_bone_parent(0)
+	var rest = skel.get_bone_rest(0) if parent < 0 else skel.get_bone_global_pose(parent) * skel.get_bone_rest(0)
+	node.transform = rest.affine_inverse() * Transform(basis, at)
+	att.add_child(node)
+	reel_node = att
+	if custom.get_surface_count() > 0 and custom.surface_get_material(0) == null and cfg.has("color"):
+		var m = SpatialMaterial.new()
+		m.albedo_color = cfg["color"]
+		m.roughness = 0.5
+		node.material_override = m
 
 func _shaft_material(shaft, mi):
 	if typeof(shaft) == TYPE_COLOR:

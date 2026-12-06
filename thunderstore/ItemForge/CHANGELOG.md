@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+* **API 3: custom reels.** `register_rod` takes a `"reel"` key: a colour, `false` for no reel, or `{color, scale, metallic, roughness, mesh, offset, rotation}` to resize, repaint or replace the reel with your own mesh. See the guide.
+* Nothing changes for mods that do not use it. The C# part is the same as 0.1.0.
+
 ## 0.2.0
 * **API 2:** a rod can now send a short setting to other ItemForge players with `"wire_data": [node, "method"]` in `register_rod`; read it with `Forge.forge_data_of(held_item)`. `Forge.refresh_held(player)` sends your held item again at once. (Used by MagicRods to show each player's chosen colour.)
 * Nothing changes for mods that do not use it. The C# part is the same as 0.1.0.
