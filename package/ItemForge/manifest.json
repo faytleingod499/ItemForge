@@ -1,0 +1,14 @@
+{
+  "Id": "ItemForge",
+  "AssemblyPath": "ItemForge.dll",
+  "PackPath": "ItemForge.pck",
+  "Dependencies": [
+    "Sulayre.Lure"
+  ],
+  "Metadata": {
+    "Name": "ItemForge",
+    "Author": "Fayt",
+    "Version": "0.1.0",
+    "Description": "A library that makes adding actions, rods and sounds to WEBFISHING easy, on top of Lure. Made with the assistance of AI."
+  }
+}

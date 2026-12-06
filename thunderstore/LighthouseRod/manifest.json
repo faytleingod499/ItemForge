@@ -1,0 +1,11 @@
+{
+    "name": "Lighthouse_Rod",
+    "version_number": "0.1.0",
+    "website_url": "https://github.com/faytleingod499/ItemForge",
+    "description": "A red and white lighthouse fishing rod with a glowing light and line, and a faint foghorn. Made with the assistance of AI.",
+    "dependencies": [
+        "NotNet-GDWeave-2.0.14",
+        "TeamLure-LureRefreshed-4.3.1",
+        "EthersWolfPark-ItemForge-0.1.0"
+    ]
+}

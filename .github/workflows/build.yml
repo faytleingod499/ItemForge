@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # GDWeave.dll and Serilog.dll to compile against: built from GDWeave's source at a fixed commit (2.0.14)
+      - name: Build GDWeave
+        run: |
+          git init -q gdweave-src
+          cd gdweave-src
+          git remote add origin https://github.com/NotNite/GDWeave
+          git fetch -q --depth 1 origin 5c3feaefdf5261d1b432c628237e381a1d0a50fb
+          git checkout -q FETCH_HEAD
+          dotnet build GDWeave/GDWeave.csproj -c Release -o "$GITHUB_WORKSPACE/gdweave/core"
+
+      - name: Build the ItemForge patch
+        run: dotnet build source/ItemForgePatch/ItemForgePatch.csproj -c Release -o build/dll "-p:GDWeaveCore=$GITHUB_WORKSPACE/gdweave/core"
+
+      - name: Make the ItemForge Thunderstore zip
+        run: |
+          VERSION=$(python3 -c "import json;print(json.load(open('thunderstore/ItemForge/manifest.json'))['version_number'])")
+          STAGE=build/stage
+          mkdir -p "$STAGE/GDWeave/mods/ItemForge" out
+          cp thunderstore/ItemForge/manifest.json thunderstore/ItemForge/README.md thunderstore/ItemForge/CHANGELOG.md thunderstore/ItemForge/icon.png LICENSE "$STAGE/"
+          cp package/ItemForge/manifest.json package/ItemForge/ItemForge.pck build/dll/ItemForge.dll "$STAGE/GDWeave/mods/ItemForge/"
+          (cd "$STAGE" && zip -r -X "../../out/ItemForge-$VERSION.zip" .)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ItemForge-${{ env.VERSION }}
+          path: out/ItemForge-${{ env.VERSION }}.zip
+
+      # keep one built zip per version in releases/ (only the first build of a version is kept)
+      - name: Save the zip in the repo
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -f "releases/ItemForge-$VERSION.zip" ]; then echo "already saved"; exit 0; fi
+          mkdir -p releases
+          cp "out/ItemForge-$VERSION.zip" releases/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "releases/ItemForge-$VERSION.zip"
+          git commit -m "Built ItemForge $VERSION [skip ci]"
+          git push

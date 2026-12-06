@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AssemblyName>ItemForge</AssemblyName>
+        <RootNamespace>ItemForgePatch</RootNamespace>
+        <Version>0.1.0.0</Version>
+        <!-- GDWeave.dll and Serilog.dll come from a GDWeave\core folder (the GitHub build passes it) -->
+        <AssemblySearchPaths>$(AssemblySearchPaths);$(GDWeaveCore)</AssemblySearchPaths>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="GDWeave" Private="false"/>
+        <Reference Include="Serilog" Private="false"/>
+    </ItemGroup>
+</Project>

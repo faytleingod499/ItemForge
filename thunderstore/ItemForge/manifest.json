@@ -1,0 +1,10 @@
+{
+    "name": "ItemForge",
+    "version_number": "0.1.0",
+    "website_url": "https://github.com/faytleingod499/ItemForge",
+    "description": "Easy actions, rods and sounds for WEBFISHING mod makers, on top of Lure. Made with the assistance of AI.",
+    "dependencies": [
+        "NotNet-GDWeave-2.0.14",
+        "TeamLure-LureRefreshed-4.3.1"
+    ]
+}
