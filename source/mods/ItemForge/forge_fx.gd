@@ -1,6 +1,6 @@
 extends Node
 # Visual effects ItemForge adds to a held item scene (a child of the scene, so it goes away with the scene):
-# striped / coloured shaft, painted fittings, and a pulsing light plus glowing bead at the tip of a rod.
+# striped / colored shaft, painted fittings, and a pulsing light plus glowing bead at the tip of a rod.
 
 const BAND_SHADER = """
 shader_type spatial;
@@ -61,7 +61,7 @@ func _paint():
 			m.roughness = 0.5
 			mi.set_surface_material(1, m)
 			if mi.mesh.get_surface_count() > REEL_SURFACE and not def.has("reel"):
-				mi.set_surface_material(REEL_SURFACE, m)      # a reel we split off still follows the fittings colour
+				mi.set_surface_material(REEL_SURFACE, m)      # a reel we split off still follows the fittings color
 
 # ---------------------------------------------------------------------------------------------------------------
 # The reel (API 3). The game's rod mesh has one surface (1) for the line guides AND the reel. To treat the reel on its
@@ -132,7 +132,7 @@ func _split_reel(mi, spec):
 				high.append(idx[t + k])
 	if low.size() == 0:
 		return
-	var centre = (lo + hi) * 0.5
+	var center = (lo + hi) * 0.5
 	var cfg = spec if typeof(spec) == TYPE_DICTIONARY else {}
 	var hidden = typeof(spec) == TYPE_BOOL and spec == false
 	var custom = cfg.get("mesh", null)
@@ -152,7 +152,7 @@ func _split_reel(mi, spec):
 	if scale != 1.0:
 		for i in range(rv.size()):
 			if rv[i].y < REEL_TOP:
-				rv[i] = centre + (rv[i] - centre) * scale
+				rv[i] = center + (rv[i] - center) * scale
 	var ra = src.surface_get_arrays(1)
 	ra[Mesh.ARRAY_VERTEX] = rv
 	ra[Mesh.ARRAY_INDEX] = low
@@ -171,9 +171,9 @@ func _split_reel(mi, spec):
 	mi.mesh = mesh
 
 	if custom != null:
-		_add_custom_reel(mi, custom, cfg, centre, scale)
+		_add_custom_reel(mi, custom, cfg, center, scale)
 
-func _add_custom_reel(mi, custom, cfg, centre, scale):
+func _add_custom_reel(mi, custom, cfg, center, scale):
 	if typeof(custom) == TYPE_STRING:
 		var path = custom
 		if path.begins_with("mod://"):
@@ -193,7 +193,7 @@ func _add_custom_reel(mi, custom, cfg, centre, scale):
 	node.name = "ItemForgeReel"
 	var rot = cfg.get("rotation", Vector3.ZERO)
 	var basis = Basis(Vector3(deg2rad(rot.x), deg2rad(rot.y), deg2rad(rot.z))).scaled(Vector3.ONE * scale)
-	var at = centre + cfg.get("offset", Vector3.ZERO)
+	var at = center + cfg.get("offset", Vector3.ZERO)
 	# the attachment moves by the bone's pose and our numbers are in the rest pose: remove the rest part once
 	var parent = skel.get_bone_parent(0)
 	var rest = skel.get_bone_rest(0) if parent < 0 else skel.get_bone_global_pose(parent) * skel.get_bone_rest(0)
@@ -247,7 +247,7 @@ func _add_tip():
 	light.shadow_enabled = false
 	hot.add_child(light)
 
-	# a small glowing bead; the rod scene is scaled, so size it in world metres
+	# a small glowing bead; the rod scene is scaled, so size it in world meters
 	var world_scale = hot.global_transform.basis.get_scale().x
 	if world_scale < 0.0001:
 		world_scale = 1.0

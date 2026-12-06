@@ -215,7 +215,7 @@ func _init():
 		sc.add_child(fxn); fxn.setup(sc, d)
 		reel_cases[name] = sc
 	var c_mi = reel_cases["color"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
-	ck(c_mi.mesh.get_surface_count() == 4 and c_mi.mesh.surface_get_material(3).albedo_color == Color(0.9, 0.1, 0.1), "reel colour: the reel is its own surface and has the colour")
+	ck(c_mi.mesh.get_surface_count() == 4 and c_mi.mesh.surface_get_material(3).albedo_color == Color(0.9, 0.1, 0.1), "reel color: the reel is its own surface and has the color")
 	var gl = c_mi.mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
 	var gl_idx = c_mi.mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX]
 	var gl_min = 1e9
@@ -247,13 +247,13 @@ func _init():
 		hi_b = max(hi_b, bg_v[Mesh.ARRAY_VERTEX][i].y)
 	ck(abs((hi_b - lo_b) - 2.0 * (hi_s - lo_s)) < 0.05, "scale 2 makes the reel twice as big (%.2f vs %.2f)" % [hi_b - lo_b, hi_s - lo_s])
 	var bm = b_mi.mesh.surface_get_material(3)
-	ck(bm.albedo_color == Color(0.1, 0.2, 0.9) and abs(bm.metallic - 0.8) < 0.001, "reel colour and metallic come from the options")
+	ck(bm.albedo_color == Color(0.1, 0.2, 0.9) and abs(bm.metallic - 0.8) < 0.001, "reel color and metallic come from the options")
 	var u_mi = reel_cases["custom"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
 	var u_node = reel_cases["custom"].get_node("fishing_rod_main/Armature/Skeleton").find_node("ItemForgeReel", true, false)
 	ck(u_mi.mesh.get_surface_count() == 3 and u_node != null and u_node.mesh is SphereMesh, "a custom reel mesh replaces the game's reel")
-	var vanilla_centre = Vector3(-0.42, 6.9, -2.17)
+	var vanilla_center = Vector3(-0.42, 6.9, -2.17)
 	var skelc = reel_cases["custom"].get_node("fishing_rod_main/Armature/Skeleton")
-	var want = skelc.global_transform.xform(vanilla_centre + Vector3(0, 0, -1))
+	var want = skelc.global_transform.xform(vanilla_center + Vector3(0, 0, -1))
 	ck(u_node != null and u_node.global_transform.origin.distance_to(want) < 0.05, "and it sits at the middle of the game's reel plus the offset (off by %.3f m)" % (u_node.global_transform.origin.distance_to(want) if u_node else -1.0))
 	var f_mi = reel_cases["fit"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
 	ck(f_mi.mesh.get_surface_count() == 3 and f_mi.get_surface_material(1) is SpatialMaterial, "no reel option: the rod mesh is left as before")

@@ -6,7 +6,7 @@ extends Node
 # end is at y = 0). The vanilla reel sits at y 4.7 .. 9.1 and hangs out of the rod at local -z.
 
 const REEL_Y = 6.9          # where the middle of the reel sits along the rod
-const SHAFT_Z = -0.25       # the rod shaft's centre line
+const SHAFT_Z = -0.25       # the rod shaft's center line
 const STRUGGLE = 9          # player animation state while reeling in a fish
 
 var rod = null              # the rod scene's "fishing_rod_main" node
@@ -95,20 +95,20 @@ func _build(d, s):
 	var knob = d.get("knob", handle)
 	var thread = d.get("thread", Color(0.92, 0.92, 0.9))
 	var r_out = 1.15 * s
-	var centre_z = -2.1 * s
+	var center_z = -2.1 * s
 	# foot: joins the housing to the rod
 	_mesh_node(_box(0.6 * s, 1.4 * s, 1.3 * s), _mat(body, 0.0, 0.4, 0.3), mount, Vector3(0, 0, -0.8 * s))
 	# housing and the spool of line
-	_mesh_node(_cyl(r_out * 0.93, 1.2 * s), _mat(body, 0.0, 0.4, 0.3), mount, Vector3(0, 0, centre_z), Vector3(0, 0, 90))
-	_mesh_node(_cyl(r_out * 0.72, 1.55 * s), _mat(thread, 0.0, 0.9), mount, Vector3(0, 0, centre_z), Vector3(0, 0, 90))
+	_mesh_node(_cyl(r_out * 0.93, 1.2 * s), _mat(body, 0.0, 0.4, 0.3), mount, Vector3(0, 0, center_z), Vector3(0, 0, 90))
+	_mesh_node(_cyl(r_out * 0.72, 1.55 * s), _mat(thread, 0.0, 0.9), mount, Vector3(0, 0, center_z), Vector3(0, 0, 90))
 	# the two plates
 	var pm = _mat(plates, glow * 0.6 if d.get("plates_glow", false) else 0.0, 0.35, 0.4)
 	for sx in [-1, 1]:
-		_mesh_node(_cyl(r_out, 0.22 * s, 24), pm, mount, Vector3(sx * 0.8 * s, 0, centre_z), Vector3(0, 0, 90))
+		_mesh_node(_cyl(r_out, 0.22 * s, 24), pm, mount, Vector3(sx * 0.8 * s, 0, center_z), Vector3(0, 0, 90))
 	# crank: an arm and a knob on the +x side, turning around the axle
 	crank = Spatial.new()
 	crank.name = "Crank"
-	crank.translation = Vector3(1.0 * s, 0, centre_z)
+	crank.translation = Vector3(1.0 * s, 0, center_z)
 	mount.add_child(crank)
 	_mesh_node(_box(0.2 * s, 1.5 * s, 0.24 * s), _mat(handle, 0.0, 0.4, 0.4), crank, Vector3(0, 0.75 * s, 0))
 	var kmesh = SphereMesh.new()
@@ -123,7 +123,7 @@ func _build(d, s):
 		light = OmniLight.new()
 		light.light_color = l.get("color", knob)
 		light.light_energy = float(l.get("energy", 1.0))
-		# the rod scene is scaled by 0.042, so a range in metres is divided by that
+		# the rod scene is scaled by 0.042, so a range in meters is divided by that
 		light.omni_range = float(l.get("range", 1.5)) / 0.042
 		light.shadow_enabled = false
 		kn.add_child(light)

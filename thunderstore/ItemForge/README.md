@@ -144,7 +144,7 @@ Sounds are 3D: they fade with distance from the player who made them. A faint am
 
 ### Step by step
 
-**a) Make the item file.** Copy the game's simple rod item (see `source/mods/LighthouseRod/lighthouse_rod.tres` in this repo for a working copy). Change the name, description and icon. **Keep `action = "_cast_fishing_rod"`**: that is what makes it fish like a normal rod. Keep the vanilla scene (`basic_fishing_rod.tscn`): ItemForge paints it for you, so no 3D modelling is needed.
+**a) Make the item file.** Copy the game's simple rod item (see `source/mods/LighthouseRod/lighthouse_rod.tres` in this repo for a working copy). Change the name, description and icon. **Keep `action = "_cast_fishing_rod"`**: that is what makes it fish like a normal rod. Keep the vanilla scene (`basic_fishing_rod.tscn`): ItemForge paints it for you, so no 3D modeling is needed.
 
 **b) Add it with Lure.**
 
@@ -170,7 +170,7 @@ Every key is optional. Leave one out and that part stays vanilla.
 
 | Key | Value | Effect |
 |---|---|---|
-| `shaft` | `{"colors": [Color, Color], "bands": 9}` or a single `Color` | Paints the rod. Two colours make bands along the length; `bands` is how many |
+| `shaft` | `{"colors": [Color, Color], "bands": 9}` or a single `Color` | Paints the rod. Two colors make bands along the length; `bands` is how many |
 | `fittings` | `Color` | Paints the rings and small parts |
 | `reel` | `Color`, `false`, or `{"color", "scale", "metallic", "roughness", "mesh", "offset", "rotation"}` | The reel on the side of the rod (API 3, version 0.3.0). A `Color` paints the game's reel. `false` removes it. In the long form: `scale` resizes it (1.0 = vanilla), `metallic` and `roughness` change its finish, and `mesh` swaps in your own reel (a Mesh, or a path such as `"mod://reel.tres"`). Your mesh's origin sits at the middle of the game's reel, `offset` moves it and `rotation` turns it (degrees). Rod units: 1 unit is about 4 cm, the game's reel is about 4 units across with its axle along x. Without `reel`, the reel follows `fittings` as before |
 | `reel` (parts) | `{"parts": {...}}` or an id from `register_reel` | A reel built from parts on the side of the rod, with a crank that spins while a fish is reeled in (API 4, version 0.4.0). See "Spinning reels" below |
@@ -218,7 +218,7 @@ The third argument is the **vanilla look-alike**: what players without your mod 
 
 How it works: when you hold a modded item, the game's "I am holding this" message is changed on its way out. The modded item is swapped for the vanilla look-alike and a tiny hidden tag is added to its name. ItemForge users read the tag and restyle the item; everyone else just sees the vanilla one. This swap is the one small C# patch that comes with ItemForge.
 
-**Custom reels (API 3, version 0.3.0).** The reel is part of the rod model, so a rod that only repaints the shaft keeps the game's grey reel. Add a `reel` key to change it:
+**Custom reels (API 3, version 0.3.0).** The reel is part of the rod model, so a rod that only repaints the shaft keeps the game's gray reel. Add a `reel` key to change it:
 
 ```gdscript
 "reel": Color(0.85, 0.1, 0.1),                                  # red reel
@@ -245,9 +245,9 @@ var id = Forge.register_reel("MyMod", "silver", {
 Forge.register_rod("MyMod", "my_rod", {"reel": id})        # id is "MyMod.silver"
 ```
 
-More keys: `angle` (degrees, instead of `side`), `offset` (a number: slide along the rod, plus is towards the tip), `thread` (colour of the line on the spool), `plates_glow` (`true`), `spin` (crank speed, default 12), and `scene` (`"mod://my_reel.tscn"`, your own model: origin on the rod, sticking out along -z, axle along x, and a node called `Crank` that ItemForge spins). Players without ItemForge see a normal rod and reel.
+More keys: `angle` (degrees, instead of `side`), `offset` (a number: slide along the rod, plus is toward the tip), `thread` (color of the line on the spool), `plates_glow` (`true`), `spin` (crank speed, default 12), and `scene` (`"mod://my_reel.tscn"`, your own model: origin on the rod, sticking out along -z, axle along x, and a node called `Crank` that ItemForge spins). Players without ItemForge see a normal rod and reel.
 
-**Sending a small setting with the item (API 2, version 0.2.0).** If other players should see something that is *your choice* (say, the colour the owner picked), give the rod a `wire_data` function. It returns a short string, and that string rides along in the hidden tag:
+**Sending a small setting with the item (API 2, version 0.2.0).** If other players should see something that is *your choice* (say, the color the owner picked), give the rod a `wire_data` function. It returns a short string, and that string rides along in the hidden tag:
 
 ```gdscript
 Forge.register_rod("MyMod", "my_rod", {"wire_data": [self, "_my_data"]})
@@ -294,6 +294,6 @@ The game re-sends the item every few seconds, so a changed string reaches others
 ## 9. Known limits (version 0.4.0)
 
 * Rods are painted vanilla rods. A completely new 3D rod model is not supported yet.
-* Custom line colour and glow are only seen by players who have ItemForge.
+* Custom line color and glow are only seen by players who have ItemForge.
 * This version was built and checked in a test copy of the game's player scene with a stand-in for Lure. It has not yet been played in the real game with the real Lure, or tested between two real players.
 * The C# part is built by GitHub Actions and has not been compiled by its author's tools before the first build.

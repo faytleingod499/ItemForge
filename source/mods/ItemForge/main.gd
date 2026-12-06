@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.5.0"
+const VERSION = "0.5.1"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -125,7 +125,7 @@ func register_sound(mod_id, sound_id, path_or_stream, opts = {}):
 #   "line":   {"color": Color, "glow": 1.5, "width": 1.0}                   -> restyles the fishing line while this rod is held
 #   "on_equip" / "on_unequip" / "on_cast" / "on_bite" / "on_catch": [node, "method"]   (method receives ctx)
 #   "wire_data": [node, "method"]   (API 2) the method returns a short string (letters, digits, _ and -, at most 16 characters)
-#       that travels with the item to other ItemForge players, e.g. a colour. They read it with forge_data_of(held_item).
+#       that travels with the item to other ItemForge players, e.g. a color. They read it with forge_data_of(held_item).
 #       Players without ItemForge never see it. Call refresh_held(player) after it changes to send it at once.
 #   "fallback": vanilla item id other players see (default "fishing_rod_simple")
 # A reel built from parts, shared by name: pass the returned id as a rod's "reel". Keys (all optional):
