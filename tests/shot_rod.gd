@@ -14,6 +14,11 @@ func _init():
 	var lure = Node.new(); lure.set_script(load(tdir + "/stub_lure.gd")); lure.name = "SulayreLure"; root.add_child(lure)
 	var forge = Node.new(); forge.set_script(load("res://mods/ItemForge/main.gd")); forge.name = "ItemForge"; root.add_child(forge)
 	var rod = Node.new(); rod.set_script(load("res://mods/LighthouseRod/main.gd")); rod.name = "LighthouseRod"; root.add_child(rod)
+	if OS.get_environment("REEL") != "":
+		# give the example rod a reel for the render (REEL=left|right|under|top)
+		yield(create_timer(0.5), "timeout")
+		forge.register_reel("Demo", "silver", {"side": OS.get_environment("REEL"), "size": 1.3, "body": Color(0.85, 0.85, 0.9), "plates": Color(0.75, 0.1, 0.1), "handle": Color(0.12, 0.12, 0.14), "knob": Color(1, 0.85, 0.2), "glow": 2.0, "plates_glow": false, "light": {"color": Color(1, 0.85, 0.2), "energy": 0.6, "range": 0.6}})
+		forge.registry["LighthouseRod.lighthouse_rod"].def["reel"] = "Demo.silver"
 	var env = Environment.new()
 	var night = OS.get_environment("BG") == "night"
 	env.background_mode = Environment.BG_COLOR
@@ -54,13 +59,26 @@ func _idle(delta):
 	if cams.size() > 0 and t > 6.0:
 		var c = cams[0]
 		var base = hot.global_transform.origin if hot else Vector3.ZERO
-		var views = [Vector3(3.2, 0.3, 0.3), Vector3(0.3, 0.4, 3.6), Vector3(-3.0, 0.8, -1.0)]
+		var views = [Vector3(1.0, 0.1, 0.1), Vector3(0.1, 0.1, 1.0), Vector3(-1.0, 0.2, -0.3)] if OS.get_environment("REEL") != "" else [Vector3(3.2, 0.3, 0.3), Vector3(0.3, 0.4, 3.6), Vector3(-3.0, 0.8, -1.0)]
 		var idx = int((t - 6.0) / 1.2)
 		if idx >= views.size():
 			done = true; quit(); return
 		var hand = p.hand_bone.global_transform.origin
 		var mid = (hand + base) * 0.5 + Vector3(0.4, -0.4, 0.4)
+		var cam_at = null
+		if OS.get_environment("REEL") != "" and is_instance_valid(p.item_scene):
+			var mnt = p.item_scene.get_node_or_null("fishing_rod_main/ItemForgeReel")
+			if mnt != null:
+				var o = mnt.global_transform.origin
+				var ax = mnt.global_transform.basis.x.normalized()
+				var rad = -mnt.global_transform.basis.z.normalized()
+				mid = o + rad * 0.05
+				var dirs = [ax, rad, (ax + rad + Vector3(0, 0.6, 0)).normalized()]
+				cam_at = mid + dirs[idx] * float(OS.get_environment('CAMD') if OS.get_environment('CAMD') != '' else '0.45')
 		c.global_transform = Transform(Basis(), mid + views[idx]).looking_at(mid, Vector3.UP)
+		if cam_at != null:
+			c.global_transform = Transform(Basis(), cam_at).looking_at(mid, Vector3.UP)
+			c.fov = 35
 		if (t - 6.0) - idx * 1.2 > 0.8 and not has_meta("s" + str(idx)):
 			set_meta("s" + str(idx), true)
 			var img = root.get_texture().get_data(); img.flip_y()

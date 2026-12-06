@@ -10,7 +10,7 @@ extends Node
 #  * players without the mod see a normal vanilla item in your hand (see _wire and the C# part of this mod).
 
 const ID = "ItemForge"
-const VERSION = "0.1.0"
+const VERSION = "0.2.0"
 const API_VERSION = 1
 const PREFIX = "[ItemForge] "
 
@@ -34,6 +34,8 @@ var registry = {}
 var by_hash = {}
 # sound node name -> {stream, mod, opts}
 var sounds = {}
+# "<mod>.<reel>" -> reel definition (see register_reel)
+var reels = {}
 var sounds_version = 0
 
 # per player (instance id) -> {key, state, caught, scene_id, sounds_version, line_styled}
@@ -115,6 +117,7 @@ func register_sound(mod_id, sound_id, path_or_stream, opts = {}):
 #   "tip":    {"color": Color, "energy": 1.2, "range": 3.0, "size": 0.03, "pulse": 0.5}  -> light + glowing bead at the tip
 #   "line":   {"color": Color, "glow": 1.5, "width": 1.0}                   -> restyles the fishing line while this rod is held
 #   "on_equip" / "on_unequip" / "on_cast" / "on_bite" / "on_catch": [node, "method"]   (method receives ctx)
+#   "reel":   a reel id from register_reel ("MyMod.silver") or a reel definition written right here
 #   "fallback": vanilla item id other players see (default "fishing_rod_simple")
 func register_rod(mod_id, item_id, def = {}):
 	var fallback = def.get("fallback", "fishing_rod_simple")
@@ -122,6 +125,32 @@ func register_rod(mod_id, item_id, def = {}):
 
 # register_item("MyMod", "cowbell", "tambourine", {...hooks...}): any non-rod item. Players without the mod see the
 # vanilla item "fallback" in your hand. ItemForge users see the real item scene.
+# register_reel("MyMod", "silver", {...}) makes a reel you can give to any number of rods with "reel": "MyMod.silver".
+# The reel is mounted on the side of the rod, the vanilla reel is hidden, and the crank spins while you reel in a fish.
+# def (all keys optional):
+#   "side": "out" (default, the side away from the player's body) | "in" (towards the body) | "under" (where the
+#           vanilla reel is) | "top"      or "angle": degrees around the rod
+#   "size": 1.0 (1.0 is about the size of the vanilla reel)     "offset": move along the rod (rod units, + is up)
+#   "body", "plates", "handle", "knob", "thread": Color      "plates_glow": true (the plates glow too)
+#   "glow": brightness of the knob (0 = no glow)     "light": {"color", "energy", "range"} a light on the knob
+#   "spin": how fast the crank turns while reeling (radians per second, default 12)
+#   "scene": "mod://my_reel.tscn": your own model instead of the built-in parts (a node called "Crank" in it spins
+#            around its own x axis; its radial direction is -z, its axle is x, its origin is on the rod)
+#   "hide_vanilla": false keeps the vanilla reel too
+# Returns the reel id ("MyMod.silver").
+func register_reel(mod_id, reel_id, def = {}):
+	var d = def.duplicate()
+	if typeof(d.get("scene", null)) == TYPE_STRING:
+		var ps = load(_real_path(mod_id, d.scene))
+		if ps == null:
+			print(PREFIX + "register_reel: could not load " + str(d.scene))
+			d.erase("scene")
+		else:
+			d.scene = ps
+	reels[mod_id + "." + reel_id] = d
+	print(PREFIX + "registered reel " + mod_id + "." + reel_id)
+	return mod_id + "." + reel_id
+
 func register_item(mod_id, item_id, fallback_id, def = {}):
 	_register(mod_id, item_id, "item", fallback_id, def)
 
@@ -323,12 +352,28 @@ func _swap_scene_if_needed(p, key):
 func _style_scene(p, scene, def):
 	var old = scene.get_node_or_null("ItemForgeFx")
 	if old != null:
+		# take it out of the tree now (not at the end of the frame) so the new one can have the same name
+		scene.remove_child(old)
 		old.queue_free()
+	var d = def
+	if def.has("reel"):
+		var r = def.reel
+		if typeof(r) == TYPE_STRING:
+			if reels.has(r):
+				r = reels[r]
+			else:
+				print(PREFIX + "unknown reel " + r + " (register it with register_reel first)")
+				r = null
+		elif typeof(r) == TYPE_DICTIONARY and typeof(r.get("scene", null)) == TYPE_STRING:
+			r = r.duplicate()
+			r.scene = load(r.scene) if str(r.scene).begins_with("res://") else null
+		d = def.duplicate()
+		d["reel_def"] = r
 	var fx = Node.new()
 	fx.set_script(ForgeFx)
 	fx.name = "ItemForgeFx"
 	scene.add_child(fx)
-	fx.setup(scene, def)
+	fx.setup(scene, d)
 
 func _style_line(p, t, style):
 	var line = p.get_node_or_null("bobber/line")

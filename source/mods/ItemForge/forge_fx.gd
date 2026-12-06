@@ -35,8 +35,18 @@ var time = 0.0
 func setup(s, d):
 	scene = s
 	def = d
+	_reset_overrides()
 	_paint()
 	_add_tip()
+	_add_reel()
+
+# start from the scene's own look (a restyle must not inherit the previous style's materials)
+func _reset_overrides():
+	var list = []
+	_meshes(scene, list)
+	for mi in list:
+		for i in range(mi.mesh.get_surface_count()):
+			mi.set_surface_material(i, null)
 
 func _meshes(n, out):
 	if n is MeshInstance and n.mesh != null:
@@ -129,3 +139,50 @@ func _process(delta):
 	light.light_energy = energy * (0.7 + 0.3 * k)
 	if bead_mat != null:
 		bead_mat.emission_energy = 2.5 + 1.5 * k
+
+# ---- reel ----
+const HIDE_REEL_SHADER = """
+shader_type spatial;
+uniform vec4 albedo : hint_color = vec4(0.8, 0.8, 0.8, 1.0);
+varying float ly;
+void vertex() {
+	ly = VERTEX.y;
+}
+void fragment() {
+	if (ly < 9.6) {
+		discard;
+	}
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = 0.5;
+}
+"""
+
+func _add_reel():
+	var reel = def.get("reel_def", null)
+	if reel == null or typeof(reel) != TYPE_DICTIONARY:
+		return
+	var rod = scene.get_node_or_null("fishing_rod_main")
+	if rod == null:
+		print("[ItemForge] this item's scene has no fishing_rod_main, so the reel was not added")
+		return
+	var node = Node.new()
+	node.set_script(load("res://mods/ItemForge/forge_reel.gd"))
+	node.name = "ItemForgeReelDriver"
+	add_child(node)
+	node.setup(rod, reel)
+	# the vanilla reel is part of the rod's mesh (surface 1, everything below y 9.6): cut it out
+	if bool(reel.get("hide_vanilla", true)):
+		var list = []
+		_meshes(scene, list)
+		for mi in list:
+			if mi.mesh.get_surface_count() > 1:
+				var col = def.get("fittings", null)
+				if typeof(col) != TYPE_COLOR:
+					var orig = mi.mesh.surface_get_material(1)
+					col = orig.albedo_color if orig is SpatialMaterial else Color(0.8, 0.8, 0.8)
+				var sm = ShaderMaterial.new()
+				var sh = Shader.new()
+				sh.code = HIDE_REEL_SHADER
+				sm.shader = sh
+				sm.set_shader_param("albedo", col)
+				mi.set_surface_material(1, sm)

@@ -1,6 +1,6 @@
 # ItemForge
 
-Add your own item actions, sounds and styled fishing rods to WEBFISHING with a few lines of code. It sits on top of LureRefreshed. Players without the mod see a normal vanilla rod in your hand.
+Add your own item actions, sounds, styled fishing rods and reels to WEBFISHING with a few lines of code. It sits on top of LureRefreshed. Players without the mod see a normal vanilla rod in your hand.
 
 Includes a working example (the Lighthouse Rod mod, a separate download): red and white striped rod, glowing yellow tip, glowing white line, faint foghorn when a fish hooks.
 
@@ -14,13 +14,14 @@ This mod was coded with AI.
 
 For mod makers who already know how to add an item with **LureRefreshed** (`Sulayre.Lure`). ItemForge sits on top of Lure and fills the gaps Lure leaves: writing what an action does, custom sounds, and rods that look and behave the way you want.
 
-You still use Lure for everything it already does well (`add_content`, flags, saves). ItemForge adds four calls:
+You still use Lure for everything it already does well (`add_content`, flags, saves). ItemForge adds these calls:
 
 | Call | What it is for |
 |---|---|
 | `register_action` | Run **your own function** when an item is used, and get a ready-made `ctx` with the player and helpers |
 | `register_sound` | Add a sound of your own that works over the network |
 | `register_rod` | Make a Lure item a styled fishing rod: striped shaft, glowing tip, glowing line, event hooks |
+| `register_reel` | Add a custom reel to the side of a rod, with a crank that spins while you reel in a fish |
 | `register_item` | The same idea for any other tool, with a look-alike for players who don't have your mod |
 
 This mod was coded with AI.
@@ -176,6 +177,7 @@ Every key is optional. Leave one out and that part stays vanilla.
 | `on_cast` | `[node, "method"]` | Called when a cast starts |
 | `on_bite` | `[node, "method"]` | Called when a fish bites and the struggle begins |
 | `on_catch` | `[node, "method"]` | Called when a fish is caught (`ctx.fish` is set) |
+| `reel` | reel id or a reel definition | Puts a custom reel on the side of the rod (section 4b) |
 | `fallback` | item id | What players without the mod see. Default `"fishing_rod_simple"` |
 
 Each hook function receives `ctx`:
@@ -188,6 +190,48 @@ func _on_bite(ctx):
 ### A full example
 
 `source/mods/LighthouseRod/` is a complete working mod: a red-and-white lighthouse rod with a pulsing yellow light on the end, a glowing white line, and a faint foghorn when a fish hooks. It is about 40 lines. Copy it and change the names.
+
+---
+
+## 4b. Reels
+
+A reel sits on the side of the rod, replaces the vanilla reel (which is hidden), and its crank turns while the player is reeling in a fish. You make a reel once with `register_reel` and give it to as many rods as you like. A reel is part of a rod's look, so it is shown to every player who has ItemForge, and players without it just see the normal vanilla rod.
+
+```gdscript
+Forge.register_reel("MyMod", "silver", {
+	"side": "out",                         # which side of the rod
+	"size": 1.0,                           # 1.0 is about the size of the vanilla reel
+	"body": Color(0.85, 0.85, 0.9),        # the housing
+	"plates": Color(0.75, 0.1, 0.1),       # the two end plates
+	"handle": Color(0.12, 0.12, 0.14),     # the crank arm
+	"knob": Color(1, 0.85, 0.2),           # the crank knob
+	"glow": 2.0,                           # the knob glows (0 = no glow)
+	"light": {"color": Color(1, 0.85, 0.2), "energy": 0.6, "range": 0.6},   # a small light on the knob
+})
+
+Forge.register_rod("MyMod", "my_rod", {
+	"reel": "MyMod.silver",                # the id register_reel returned
+	# ...the rest of the rod...
+})
+```
+
+You can also write the reel straight inside the rod: `"reel": {"side": "out", "body": Color(...)}`.
+
+| Key | Value | Effect |
+|---|---|---|
+| `side` | `"out"` (default), `"in"`, `"under"`, `"top"` | `out` is the side away from the player's body, `in` is towards the body, `under` is where the vanilla reel sits |
+| `angle` | degrees | Any angle around the rod instead of `side` (0 = under, 90 = out, -90 = in, 180 = top) |
+| `size` | number | 1.0 is about vanilla size |
+| `offset` | number | Slide the reel along the rod (rod units; plus is towards the tip) |
+| `body`, `plates`, `handle`, `knob`, `thread` | `Color` | The parts: housing, end plates, crank arm, crank knob, the line wound on the spool |
+| `glow` | number | How brightly the knob shines |
+| `plates_glow` | `true` | The end plates glow too |
+| `light` | `{"color", "energy", "range"}` | A real light on the knob (`range` in metres) |
+| `spin` | number | How fast the crank turns while reeling (default 12) |
+| `scene` | `"mod://my_reel.tscn"` | Your own model instead of the built-in parts (see below) |
+| `hide_vanilla` | `false` | Keep the vanilla reel as well |
+
+**Your own reel model.** If you model a reel in Blender, export it as a scene (`.tscn`) and set `"scene"`. Build it like this: its origin is on the rod, the reel sticks out along **-z** (away from the rod), and the axle runs along **x**. If the scene has a node called `Crank`, ItemForge spins it around its own x axis while the player reels in a fish. `scene` paths with `mod://` work in `register_reel`; in a reel written inside a rod, pass a `res://` path.
 
 ---
 
@@ -244,9 +288,10 @@ How it works: when you hold a modded item, the game's "I am holding this" messag
 
 ---
 
-## 9. Known limits (version 0.1.0)
+## 9. Known limits (version 0.2.0)
 
 * Rods are painted vanilla rods. A completely new 3D rod model is not supported yet.
+* A reel belongs to a rod's look. It is not a separate inventory item that players can swap onto any rod.
 * Custom line colour and glow are only seen by players who have ItemForge.
 * This version was built and checked in a test copy of the game's player scene with a stand-in for Lure. It has not yet been played in the real game with the real Lure, or tested between two real players.
 * The C# part is built by GitHub Actions and has not been compiled by its author's tools before the first build.
