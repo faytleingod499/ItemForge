@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.5.2"
+const VERSION = "0.6.0"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -326,6 +326,28 @@ func _process(delta):
 		if is_instance_valid(p):
 			_update_player(p)
 	_log_slow("per-frame update", started)
+
+# Called from the C# patch at the top of player._update_held_item(new) (see source/ItemForgePatch, HeldItemPatch). The game re-sends
+# every player's held item every few seconds and compares the copies with ==, which in Godot 3 means "the same Dictionary object",
+# so an unchanged item is never recognised and its scene is torn down and built again. True = nothing changed, skip the rebuild.
+var skip_unchanged_held = true
+
+func _same_held(p, new):
+	if not skip_unchanged_held or typeof(new) != TYPE_DICTIONARY or new.empty():
+		return false
+	var cur = p.get("held_item")
+	if typeof(cur) != TYPE_DICTIONARY or cur.empty() or cur.hash() != new.hash():
+		return false
+	# the item must still be drawn the way it was last time: a scene that should exist must be alive
+	var data = Globals.item_data.get(new.get("id", ""), null)
+	if data == null:
+		return false
+	var res = data["file"]
+	if res.show_scene and res.item_scene != null:
+		var scene = p.get("item_scene")
+		if scene == null or not is_instance_valid(scene) or scene.is_queued_for_deletion():
+			return false
+	return true
 
 # Right before a frame is drawn: players who just took out one of our items, put it away, or whose item scene was just rebuilt
 # are handled here, so not even one frame shows the plain look-alike (the full update runs in _process).

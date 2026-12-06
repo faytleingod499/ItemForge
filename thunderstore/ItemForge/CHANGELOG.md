@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+* **Held items are no longer rebuilt every few seconds.** The game re-sends what every player holds every few seconds and is supposed to ignore it when nothing changed, but its check never works (Godot compares the two copies as different objects), so every held item, including every other player's rod, was destroyed and built again each time. A one-line C# patch to `player.gd` `_update_held_item` now skips the rebuild when the item is identical and its scene is still alive. This removes the periodic hitch and the flicker, and helps vanilla items too. It does not overlap with Calico (Calico only skips cosmetics and caught-item updates, and a held-item physics step).
+* Log line to look for: `[ItemForge] patched _update_held_item`.
+
 ## 0.5.2
 * Less work every time the game rebuilds another player's rod (it does that every few seconds): the striped-shaft shader, the shaft's size and the split reel mesh are now made once and reused instead of rebuilt each time.
 * ItemForge now writes a line like "[ItemForge] slow restyle of a held rod: 6.2 ms" to the log whenever it spends more than 4 ms on something (at most 25 lines per session), to help track down frame-rate problems.

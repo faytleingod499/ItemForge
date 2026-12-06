@@ -309,6 +309,28 @@ func _init():
 	yield(wait(0.3), "completed")
 
 
+	# ---- unchanged held items are not rebuilt (the C# patch asks _same_held) ----
+	var copy = held.duplicate(true)
+	ck(forge._same_held(p, copy), "same_held: an identical copy of the held item is skipped")
+	var changed = held.duplicate(true); changed["custom_name"] = "x"
+	ck(not forge._same_held(p, changed), "same_held: a changed item is rebuilt")
+	var bigger = held.duplicate(true); bigger["size"] = 2.0
+	ck(not forge._same_held(p, bigger), "same_held: a different size is rebuilt")
+	ck(not forge._same_held(p, {}), "same_held: an empty item is not skipped")
+	var other = held.duplicate(true); other["id"] = "fishing_rod_simple"
+	ck(not forge._same_held(p, other), "same_held: a different item is rebuilt")
+	var keep_scene = p.item_scene
+	p.item_scene.queue_free()
+	ck(not forge._same_held(p, copy), "same_held: a freed scene is rebuilt")
+	yield(wait(0.1), "completed")
+	p._update_held_item(changed)       # the game's own rebuild path still works
+	p._update_held_item(held)
+	yield(wait(0.4), "completed")
+	ck(is_instance_valid(p.item_scene) and p.item_scene.get_node_or_null("ItemForgeFx") != null, "after a real change the rod is rebuilt and restyled")
+	forge.skip_unchanged_held = false
+	ck(not forge._same_held(p, held.duplicate(true)), "same_held: switched off means never skip")
+	forge.skip_unchanged_held = true
+
 	# ---- YAAM auto-cast (it only knows ids that start with "fishing_rod") ----
 	var yaam = Node.new()
 	yaam.name = "YAAM"

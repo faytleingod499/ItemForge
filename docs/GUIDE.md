@@ -204,7 +204,7 @@ The third argument is the **vanilla look-alike**: what players without your mod 
 | ItemForge | Your styled rod, glowing tip and line, and your sounds |
 | No ItemForge | A normal vanilla rod (`fishing_rod_simple`, or your `fallback`) and no custom sounds. No error, no missing item |
 
-How it works: when you hold a modded item, the game's "I am holding this" message is changed on its way out. The modded item is swapped for the vanilla look-alike and a tiny hidden tag is added to its name. ItemForge users read the tag and restyle the item; everyone else just sees the vanilla one. This swap is the one small C# patch that comes with ItemForge.
+How it works: when you hold a modded item, the game's "I am holding this" message is changed on its way out. The modded item is swapped for the vanilla look-alike and a tiny hidden tag is added to its name. ItemForge users read the tag and restyle the item; everyone else just sees the vanilla one. This swap is the main small C# patch that comes with ItemForge. A second one-line patch (0.6.0) stops the game from tearing down and rebuilding other players' held items every few seconds when nothing about them changed (the game's own check for that never works). It only skips when the item is identical and its scene is still alive, and it does nothing else.
 
 **Custom reels (API 3, version 0.3.0).** The reel is part of the rod model, so a rod that only repaints the shaft keeps the game's gray reel. Add a `reel` key to change it:
 
@@ -273,6 +273,7 @@ The game re-sends the item every few seconds, so a changed string reaches others
 |---|---|
 | `[ItemForge] register_action: Lure is not ready yet` | Call it after waiting for both nodes (section 1) |
 | Rod looks vanilla for you | The item id in `register_rod` does not match the id in `Lure.add_content`. The pair `"MyMod"` + `"my_rod"` must be identical in both |
+| Other players' rods flash or hitch every few seconds | Check the GDWeave log for `[ItemForge] patched _update_held_item`. If it says it could not find the function, the game was updated and ItemForge needs an update (the rods still work, they are just rebuilt every few seconds like in the vanilla game) |
 | Friends without the mod see nothing in your hand | The ItemForge patch did not run. Check the GDWeave log for `[ItemForge] patched _send_actor_action`. If it says it could not find the function, the game was updated and ItemForge needs an update |
 | Your action does nothing | The item's `action` is not `ModId.action_id`, or the function name has a typo (ItemForge prints which one) |
 | No sound | The `.ogg` path is wrong (use `mod://file.ogg`), or the volume is too low or `max_distance` too short |
