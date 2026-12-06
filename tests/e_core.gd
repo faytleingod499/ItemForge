@@ -163,7 +163,7 @@ func _init():
 	q._update_held_item(wire2[0])
 	ck(forge.forge_data_of(q.held_item) == "ff8800", "the remote player's held item keeps the data")
 	# refresh_held sends the held item again (counted by a stand-in network)
-	ck(forge.has_method("refresh_held") and forge.has_method("forge_data_of") and forge.api_version() == 3, "API 3 (reels) and API 2 functions exist")
+	ck(forge.has_method("refresh_held") and forge.has_method("forge_data_of") and forge.api_version() == 4, "API 4 (reel parts) and API 2 functions exist")
 	# a client WITHOUT ItemForge just keeps a vanilla rod: nothing in the game script needs our item id
 	ck(G.item_data.has(wire[0]["id"]), "players without the mod know the substituted item id")
 
@@ -241,6 +241,56 @@ func _init():
 	var f_mi = reel_cases["fit"].get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
 	ck(f_mi.mesh.get_surface_count() == 3 and f_mi.get_surface_material(1) is SpatialMaterial, "no reel option: the rod mesh is left as before")
 	for k in reel_cases: reel_cases[k].queue_free()
+
+	# ---- reels ----
+	var rid = forge.register_reel("TestMod", "silver", {"side": "out", "size": 1.2, "body": Color(0.8, 0.8, 0.85), "plates": Color(0.7, 0.1, 0.1), "handle": Color(0.1, 0.1, 0.1), "knob": Color(1, 0.8, 0.2), "glow": 2.0, "light": {"color": Color(1, 0.8, 0.2), "energy": 0.8, "range": 1.0}, "spin": 10.0})
+	ck(rid == "TestMod.silver" and forge.reels.has("TestMod.silver"), "register_reel stores the reel and returns its id")
+	var rdef = forge.registry[KEY].def
+	rdef["reel"] = "TestMod.silver"
+	p.animation_data["state"] = 7
+	forge._style_scene(p, p.item_scene, rdef)
+	yield(wait(0.3), "completed")
+	var rodmain = p.item_scene.get_node("fishing_rod_main")
+	var mount = rodmain.get_node_or_null("ItemForgeReel")
+	ck(mount != null, "the reel is mounted on the rod")
+	var crank = mount.get_node_or_null("Crank") if mount != null else null
+	ck(crank != null and mount.get_child_count() >= 6, "the reel has its parts and a crank (%d parts)" % (mount.get_child_count() if mount != null else 0))
+	ck(mount != null and abs(mount.rotation_degrees.y - 90.0) < 0.01, "side out is a quarter turn around the rod")
+	var cmi = p.item_scene.get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
+	ck(cmi.mesh.get_surface_count() == 3, "the game's reel is hidden (no reel surface)")
+	var a0 = crank.rotation
+	yield(wait(0.4), "completed")
+	ck(crank.rotation.is_equal_approx(a0), "the crank is still while the rod waits")
+	p.animation_data["state"] = 9
+	yield(wait(0.6), "completed")
+	var a1 = crank.rotation
+	yield(wait(0.3), "completed")
+	ck(not crank.transform.basis.is_equal_approx(Basis(a1)) or not crank.rotation.is_equal_approx(a1), "the crank turns while a fish is being reeled in")
+	p.animation_data["state"] = 7
+	yield(wait(1.2), "completed")
+	var a2 = crank.transform.basis
+	yield(wait(0.3), "completed")
+	ck(crank.transform.basis.is_equal_approx(a2), "the crank stops again after the fight")
+	# an inline reel definition on the other side
+	rdef["reel"] = {"parts": {"side": "in"}}
+	forge._style_scene(p, p.item_scene, rdef)
+	yield(wait(0.3), "completed")
+	var mounts = []
+	for ch in rodmain.get_children():
+		if ch.name.begins_with("ItemForgeReel") or ch.name.begins_with("@ItemForgeReel"): mounts.append(ch)
+	ck(mounts.size() == 1, "restyling replaces the reel instead of adding a second one (%d)" % mounts.size())
+	ck(mounts.size() == 1 and abs(mounts[0].rotation_degrees.y + 90.0) < 0.01, "side in is a quarter turn the other way")
+	rdef["reel"] = "Nobody.nothing"
+	forge._style_scene(p, p.item_scene, rdef)
+	yield(wait(0.3), "completed")
+	var left = 0
+	for ch in rodmain.get_children():
+		if ch.name.find("ItemForgeReel") >= 0: left += 1
+	ck(left == 0, "an unknown reel id adds no reel and does not crash")
+	rdef.erase("reel")
+	forge._style_scene(p, p.item_scene, rdef)
+	yield(wait(0.3), "completed")
+
 
 	# ---- putting the rod away restores the line ----
 	p._update_held_item({"id": "fishing_rod_simple", "ref": 9, "size": 1.0, "quality": 0, "tags": [], "custom_name": ""})

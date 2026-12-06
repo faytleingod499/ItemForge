@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+* **API 4: spinning reels.** `register_reel(mod, id, def)` and `"reel": {"parts": {...}}` on a rod: a built-in reel on the side of the rod (out, in, under, top or any angle) with colours, glow, a light and a crank that spins while a fish is reeled in; or your own scene with a `Crank` node. The game's reel is hidden.
+* Fix: restyling an item could leave the old look behind.
+* Nothing changes for mods that do not use it. The C# part is the same as 0.1.0.
+
 ## 0.3.0
 * **API 3: custom reels.** `register_rod` takes a `"reel"` key: a colour, `false` for no reel, or `{color, scale, metallic, roughness, mesh, offset, rotation}` to resize, repaint or replace the reel with your own mesh. See the guide.
 * Nothing changes for mods that do not use it. The C# part is the same as 0.1.0.

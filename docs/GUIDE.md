@@ -159,6 +159,7 @@ Every key is optional. Leave one out and that part stays vanilla.
 | `shaft` | `{"colors": [Color, Color], "bands": 9}` or a single `Color` | Paints the rod. Two colours make bands along the length; `bands` is how many |
 | `fittings` | `Color` | Paints the rings and small parts |
 | `reel` | `Color`, `false`, or `{"color", "scale", "metallic", "roughness", "mesh", "offset", "rotation"}` | The reel on the side of the rod (API 3, version 0.3.0). A `Color` paints the game's reel. `false` removes it. In the long form: `scale` resizes it (1.0 = vanilla), `metallic` and `roughness` change its finish, and `mesh` swaps in your own reel (a Mesh, or a path such as `"mod://reel.tres"`). Your mesh's origin sits at the middle of the game's reel, `offset` moves it and `rotation` turns it (degrees). Rod units: 1 unit is about 4 cm, the game's reel is about 4 units across with its axle along x. Without `reel`, the reel follows `fittings` as before |
+| `reel` (parts) | `{"parts": {...}}` or an id from `register_reel` | A reel built from parts on the side of the rod, with a crank that spins while a fish is reeled in (API 4, version 0.4.0). See "Spinning reels" below |
 | `tip` | `{"color", "energy", "range", "size", "pulse"}` | A glowing bead plus a real light at the end of the rod. `energy` = brightness, `range` = how far the light reaches, `size` = bead size, `pulse` = how fast it breathes (0 = steady) |
 | `line` | `{"color", "glow", "width"}` | Restyles the fishing line while this rod is held. `glow` = how bright it shines, `width` = thickness multiplier (1.0 = vanilla) |
 | `on_equip`, `on_unequip` | `[node, "method"]` | Called when the rod is picked up or put away |
@@ -214,6 +215,24 @@ How it works: when you hold a modded item, the game's "I am holding this" messag
 
 It is drawn on every ItemForge client for every player holding the rod, like the rest of the look (players without the mod see a normal rod). The shared game model is never changed, only the copy this rod uses. If your mod hides the whole rod model and draws its own look (as MagicRods does), the reel goes with it: copy the reel triangles first, as `lightning_fx.gd` in MagicRods does, or let ItemForge paint the rod and skip hiding it.
 
+**Spinning reels (API 4, version 0.4.0).** Instead of repainting the game's reel you can replace it with a built-in reel (housing, two end plates, a spool of line and a crank with a knob) mounted on the side of the rod. The crank turns while the player is reeling in a fish. Make it once with `register_reel` and give it to as many rods as you like, or write it straight into the rod as `"reel": {"parts": {...}}`.
+
+```gdscript
+var id = Forge.register_reel("MyMod", "silver", {
+	"side": "out",                          # "out" (away from the body), "in", "under" (where the game's reel is) or "top"
+	"size": 1.0,                            # 1.0 is about the size of the game's reel
+	"body": Color(0.85, 0.85, 0.9),         # housing
+	"plates": Color(0.75, 0.1, 0.1),        # the two end plates
+	"handle": Color(0.12, 0.12, 0.14),      # crank arm
+	"knob": Color(1, 0.85, 0.2),            # crank knob
+	"glow": 2.0,                            # knob brightness (0 = none)
+	"light": {"color": Color(1, 0.85, 0.2), "energy": 0.6, "range": 0.6},
+})
+Forge.register_rod("MyMod", "my_rod", {"reel": id})        # id is "MyMod.silver"
+```
+
+More keys: `angle` (degrees, instead of `side`), `offset` (a number: slide along the rod, plus is towards the tip), `thread` (colour of the line on the spool), `plates_glow` (`true`), `spin` (crank speed, default 12), and `scene` (`"mod://my_reel.tscn"`, your own model: origin on the rod, sticking out along -z, axle along x, and a node called `Crank` that ItemForge spins). Players without ItemForge see a normal rod and reel.
+
 **Sending a small setting with the item (API 2, version 0.2.0).** If other players should see something that is *your choice* (say, the colour the owner picked), give the rod a `wire_data` function. It returns a short string, and that string rides along in the hidden tag:
 
 ```gdscript
@@ -258,7 +277,7 @@ The game re-sends the item every few seconds, so a changed string reaches others
 
 ---
 
-## 9. Known limits (version 0.3.0)
+## 9. Known limits (version 0.4.0)
 
 * Rods are painted vanilla rods. A completely new 3D rod model is not supported yet.
 * Custom line colour and glow are only seen by players who have ItemForge.

@@ -82,13 +82,29 @@ func _reel():
 	if not def.has("reel"):
 		return
 	var spec = def["reel"]
+	if typeof(spec) == TYPE_STRING:                       # an id made with register_reel
+		var forge = get_node_or_null("/root/ItemForge")
+		spec = {"parts": forge.reels.get(spec, {})} if forge != null and forge.reels.has(spec) else true
 	var list = []
 	_meshes(scene, list)
 	for mi in list:
 		if mi.mesh == null or mi.mesh.get_surface_count() != 3 or not (mi.mesh is ArrayMesh):
 			continue
 		_split_reel(mi, spec)
+		break
+	if typeof(spec) == TYPE_DICTIONARY and typeof(spec.get("parts", null)) == TYPE_DICTIONARY:
+		_add_parts_reel(spec["parts"])
+
+# "parts": a reel built from parts (housing, plates, spool, crank...) on the side of the rod, see forge_reel.gd.
+func _add_parts_reel(parts):
+	var rod = scene.get_node_or_null("fishing_rod_main")
+	if rod == null:
 		return
+	var node = Node.new()
+	node.set_script(load("res://mods/ItemForge/forge_reel.gd"))
+	node.name = "ItemForgeReelDriver"
+	add_child(node)
+	node.setup(rod, parts)
 
 func _split_reel(mi, spec):
 	var src = mi.mesh
@@ -120,7 +136,8 @@ func _split_reel(mi, spec):
 	var cfg = spec if typeof(spec) == TYPE_DICTIONARY else {}
 	var hidden = typeof(spec) == TYPE_BOOL and spec == false
 	var custom = cfg.get("mesh", null)
-	var remove_game_reel = hidden or custom != null
+	var parts = cfg.get("parts", null)
+	var remove_game_reel = hidden or custom != null or typeof(parts) == TYPE_DICTIONARY
 	var scale = float(cfg.get("scale", 1.0))
 
 	var mesh = ArrayMesh.new()

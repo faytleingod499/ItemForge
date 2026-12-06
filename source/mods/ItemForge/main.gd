@@ -9,9 +9,11 @@ extends Node
 #  * register_item    : same as register_rod but for any other tool, with a vanilla look-alike for players without the mod.
 #  * players without the mod see a normal vanilla item in your hand (see _wire and the C# part of this mod).
 
+var reels = {}
+
 const ID = "ItemForge"
-const VERSION = "0.3.0"
-const API_VERSION = 3
+const VERSION = "0.4.0"
+const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
 # Players without ItemForge get a vanilla item whose custom_name starts with this; ItemForge users decode it.
@@ -119,6 +121,24 @@ func register_sound(mod_id, sound_id, path_or_stream, opts = {}):
 #       that travels with the item to other ItemForge players, e.g. a colour. They read it with forge_data_of(held_item).
 #       Players without ItemForge never see it. Call refresh_held(player) after it changes to send it at once.
 #   "fallback": vanilla item id other players see (default "fishing_rod_simple")
+# A reel built from parts, shared by name: pass the returned id as a rod's "reel". Keys (all optional):
+#   side "out" (default) / "in" / "under" / "top", or angle (degrees); size (1.0 = game reel); offset (float, along the rod)
+#   body, plates, handle, knob, thread (Color); glow (knob brightness); plates_glow (true); spin (crank speed, default 12)
+#   light {"color", "energy", "range"}; scene "mod://x.tscn" (your own model, with a node "Crank" that spins; origin on the
+#   rod, the reel sticks out along -z, axle along x)
+# The crank turns while the player reels in a fish. The game's reel is hidden. You can also write the same keys straight
+# into a rod: "reel": {"parts": {...}}.
+func register_reel(mod_id, reel_id, def = {}):
+	var d = def.duplicate()
+	if typeof(d.get("scene", null)) == TYPE_STRING:
+		var path = str(d.scene)
+		if path.begins_with("mod://"):
+			path = "res://mods/" + mod_id + "/" + path.substr(6)
+		d["scene"] = load(path)
+	var key = mod_id + "." + reel_id
+	reels[key] = d
+	return key
+
 func register_rod(mod_id, item_id, def = {}):
 	var fallback = def.get("fallback", "fishing_rod_simple")
 	_register(mod_id, item_id, "rod", fallback, def)
@@ -366,6 +386,7 @@ func _swap_scene_if_needed(p, key):
 func _style_scene(p, scene, def, mod_id = ""):
 	var old = scene.get_node_or_null("ItemForgeFx")
 	if old != null:
+		scene.remove_child(old)
 		old.queue_free()
 	var fx = Node.new()
 	fx.set_script(ForgeFx)
