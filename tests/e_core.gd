@@ -292,6 +292,31 @@ func _init():
 	yield(wait(0.3), "completed")
 
 
+	# ---- YAAM auto-cast (it only knows ids that start with "fishing_rod") ----
+	var yaam = Node.new()
+	yaam.name = "YAAM"
+	var ys = GDScript.new()
+	ys.source_code = "extends Node\nvar config = {\"Autocast\": true, \"AutocastRequiresBait\": true}\n"
+	ys.reload()
+	yaam.set_script(ys)
+	root.add_child(yaam)
+	var pd = root.get_node("PlayerData"); pd.bait_inv[pd.bait_selected] = 5
+	p.animation_data["state"] = 0
+	p.state = p.STATES.DEFAULT
+	yield(wait(0.3), "completed")
+	ck(p.state == p.STATES.FISHING_CHARGE, "YAAM autocast: a registered rod is cast by itself (state %d)" % p.state)
+	p.state = p.STATES.DEFAULT
+	yaam.config["Autocast"] = false
+	yield(wait(0.3), "completed")
+	ck(p.state == p.STATES.DEFAULT, "YAAM autocast off: nothing is cast")
+	yaam.config["Autocast"] = true
+	pd = root.get_node("PlayerData"); pd.bait_inv[pd.bait_selected] = 0
+	yield(wait(0.3), "completed")
+	ck(p.state == p.STATES.DEFAULT, "YAAM autocast with no bait: nothing is cast")
+	yaam.queue_free()
+	p._enter_state(p.STATES.DEFAULT)
+	yield(wait(0.2), "completed")
+
 	# ---- putting the rod away restores the line ----
 	p._update_held_item({"id": "fishing_rod_simple", "ref": 9, "size": 1.0, "quality": 0, "tags": [], "custom_name": ""})
 	yield(wait(0.5), "completed")

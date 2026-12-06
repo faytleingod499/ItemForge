@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.4.0"
+const VERSION = "0.4.1"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -244,6 +244,19 @@ func refresh_held(player = null):
 	if net != null:
 		net._send_actor_action(player.actor_id, "_update_held_item", [player.held_item], false)
 
+# The YAAM auto-fishing mod only auto-casts when the held item's id starts with "fishing_rod", and a registered rod's id
+# is "<mod>.<item>". So for our rods we do the same check here and cast for it (the same rules as YAAM's own patch).
+func _yaam_autocast(p):
+	var yaam = get_node_or_null("/root/YAAM")
+	if yaam == null or typeof(yaam.get("config")) != TYPE_DICTIONARY:
+		return
+	var cfg = yaam.config
+	if not cfg.get("Autocast", false) or p.state != p.STATES.DEFAULT:
+		return
+	if cfg.get("AutocastRequiresBait", true) and PlayerData.bait_inv.get(PlayerData.bait_selected, 0) <= 0:
+		return
+	p._cast_fishing_rod()
+
 func _call_hook(def, name, player, extra):
 	if not def.has(name):
 		return
@@ -332,6 +345,9 @@ func _update_player(p):
 			_style_scene(p, scene, def, entry.mod)
 	if def.has("line"):
 		_style_line(p, t, def.line)
+
+	if entry.kind == "rod" and p.controlled:
+		_yaam_autocast(p)
 
 	# events (on every client with the mod, for every player holding the item)
 	var state = int(p.animation_data.get("state", -1))

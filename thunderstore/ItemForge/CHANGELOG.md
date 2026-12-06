@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+* Fix: the YAAM auto-fishing mod did not auto-cast ItemForge rods (YAAM only recognises item ids that start with "fishing_rod"; a registered rod's id is "<mod>.<item>"). ItemForge now casts for its rods itself when YAAM's Autocast is on, using YAAM's own rules (Autocast setting, bait). Auto-reel and auto-mash already worked.
+
 ## 0.4.0
 * **API 4: spinning reels.** `register_reel(mod, id, def)` and `"reel": {"parts": {...}}` on a rod: a built-in reel on the side of the rod (out, in, under, top or any angle) with colours, glow, a light and a crank that spins while a fish is reeled in; or your own scene with a `Crank` node. The game's reel is hidden.
 * Fix: restyling an item could leave the old look behind.
