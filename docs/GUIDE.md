@@ -120,7 +120,7 @@ var bell = Forge.register_sound("MyMod", "bell", "mod://bell.ogg", {"volume_db":
 
 `register_sound` returns the sound id. Options (all optional): `volume_db` (0), `unit_size` (3.0), `max_distance` (40), `bus` (default: ItemForge's own bus, see below), `pitch` (1.0). You can also pass an `AudioStream` you built in code instead of a path.
 
-**Players get a volume slider.** ItemForge adds an "Item Sound Volume" slider to the game's settings menu (Main tab, under Instrument Volume). Every sound you register plays on an audio bus called `ItemForge` (which feeds the game's `SFX` bus, so Sound Effect Volume still applies too), so your sounds follow that slider automatically. You do not need to do anything. The setting is saved by ItemForge. If you set `bus` to something else yourself, that sound ignores the slider.
+**Players get a volume slider.** ItemForge adds an "Item Sound Volume" slider to the game's settings menu (Main tab, under Instrument Volume). Every sound you register plays on an audio bus called `ItemForge` (which feeds the game's `SFX` bus, so Sound Effect Volume still applies too), so your sounds follow that slider automatically. You do not need to do anything. The setting is saved by ItemForge. Right under it is an "Item Lights" On/Off switch: Off hides every small light that held items carry (ItemForge rods and lights other mods add to held items, such as the Lightning Rod's). Lights can be costly in busy areas because each one makes the game draw nearby scenery again. If you set `bus` to something else yourself, that sound ignores the slider.
 
 Sounds are 3D: they fade with distance from the player who made them. A faint ambient sound is a low `volume_db` such as `-24`.
 

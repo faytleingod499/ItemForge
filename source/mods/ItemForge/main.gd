@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.6.0"
+const VERSION = "0.6.1"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -316,7 +316,30 @@ func _log_slow(what, started):
 func snapped_ms(us):
 	return stepify(us / 1000.0, 0.1)
 
+var _light_time = 0.0
+# "Item Lights" off: every OmniLight under a held item is hidden (ItemForge's own tip and reel lights, and those other mods add,
+# like the Lightning Rod's). Each light in range makes the game draw nearby scenery again, which can cost a lot of frame rate.
+func _sweep_lights():
+	var fs = get_node_or_null("ForgeSettings")
+	var on = fs == null or fs.lights_on
+	for p in _players:
+		if is_instance_valid(p):
+			var scene = p.get("item_scene")
+			if scene != null and is_instance_valid(scene):
+				_set_lights(scene, on)
+
+func _set_lights(n, on):
+	if n is OmniLight or n is SpotLight:
+		if n.visible != on:
+			n.visible = on
+	for c in n.get_children():
+		_set_lights(c, on)
+
 func _process(delta):
+	_light_time += delta
+	if _light_time >= 0.5:
+		_light_time = 0.0
+		_sweep_lights()
 	_scan_time += delta
 	if _scan_time >= 0.25:
 		_scan_time = 0.0

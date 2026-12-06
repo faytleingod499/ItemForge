@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.1
+* New **Item Lights** On/Off setting in the settings menu, under Item Sound Volume. Off hides the small lights held items carry (including ones other mods add, like the Lightning Rod's tip light). In busy areas each light makes the game redraw nearby scenery, which can cost a lot of frame rate. Saved with the volume setting.
+
 ## 0.6.0
 * **Held items are no longer rebuilt every few seconds.** The game re-sends what every player holds every few seconds and is supposed to ignore it when nothing changed, but its check never works (Godot compares the two copies as different objects), so every held item, including every other player's rod, was destroyed and built again each time. A one-line C# patch to `player.gd` `_update_held_item` now skips the rebuild when the item is identical and its scene is still alive. This removes the periodic hitch and the flicker, and helps vanilla items too. It does not overlap with Calico (Calico only skips cosmetics and caught-item updates, and a held-item physics step).
 * Log line to look for: `[ItemForge] patched _update_held_item`.

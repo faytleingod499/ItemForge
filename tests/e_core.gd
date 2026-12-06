@@ -309,6 +309,18 @@ func _init():
 	yield(wait(0.3), "completed")
 
 
+	# ---- "Item Lights" setting ----
+	var lrow = menu.find_node("ItemForgeLightsRow", true, false) if menu != null else null
+	ck(lrow != null and lrow.get_index() == menu.find_node("ItemForgeVolumeRow", true, false).get_index() + 1, "Item Lights row sits right under the volume slider")
+	var tl = OmniLight.new(); p.item_scene.add_child(tl)
+	fs._lights_changed(1)
+	forge._sweep_lights()
+	ck(not tl.visible, "Item Lights Off hides lights under the held item")
+	fs._lights_changed(0)
+	forge._sweep_lights()
+	ck(tl.visible, "Item Lights On shows them again")
+	tl.queue_free()
+
 	# ---- unchanged held items are not rebuilt (the C# patch asks _same_held) ----
 	var copy = held.duplicate(true)
 	ck(forge._same_held(p, copy), "same_held: an identical copy of the held item is skipped")
