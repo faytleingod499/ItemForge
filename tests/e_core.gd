@@ -325,6 +325,14 @@ func _init():
 	ck(p.item_scene.get_node_or_null("ItemForgeFx") != null, "the look is put on a rebuilt rod right before the frame is drawn, without waiting a frame")
 	ck(VisualServer.is_connected("frame_pre_draw", forge, "_pre_draw"), "ItemForge listens to frame_pre_draw")
 
+	# ---- taking the rod out: no frame with the plain look-alike (the key changes and the scene is new in the same frame) ----
+	p._update_held_item({"id": "fishing_rod_simple", "ref": 8, "size": 1.0, "quality": 0, "tags": [], "custom_name": ""})
+	yield(wait(0.4), "completed")
+	p._update_held_item(held.duplicate())
+	ck(p.item_scene.get_node_or_null("ItemForgeFx") == null, "(rod just taken out: plain so far)")
+	forge._pre_draw()
+	ck(p.item_scene.get_node_or_null("ItemForgeFx") != null, "taking the rod out: the look is on it before the frame is drawn")
+
 	# ---- putting the rod away restores the line ----
 	p._update_held_item({"id": "fishing_rod_simple", "ref": 9, "size": 1.0, "quality": 0, "tags": [], "custom_name": ""})
 	yield(wait(0.5), "completed")

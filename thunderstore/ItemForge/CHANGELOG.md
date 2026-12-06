@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.3
+* Fix: the plain look-alike item (for example the plain rod) could show for a moment when another player took out an ItemForge item. The look is now put on before the first frame.
+
 ## 0.4.2
 * Fix: when the game rebuilt a held rod (it does this every few seconds for other players), the plain rod and its plain reel could show for one frame before the ItemForge look and reel were put on. The look is now applied right before the frame is drawn.
 

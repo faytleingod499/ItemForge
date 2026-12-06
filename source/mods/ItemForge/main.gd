@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.4.2"
+const VERSION = "0.4.3"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -310,15 +310,22 @@ func _process(delta):
 		if is_instance_valid(p):
 			_update_player(p)
 
-# Only players whose rod scene is new since the last look are handled here (the full update runs in _process).
+# Right before a frame is drawn: players who just took out one of our items, put it away, or whose item scene was just rebuilt
+# are handled here, so not even one frame shows the plain look-alike (the full update runs in _process).
 func _pre_draw():
 	for p in _players:
 		if not is_instance_valid(p):
 			continue
 		var t = tracked.get(p.get_instance_id(), null)
-		var scene = p.get("item_scene")
-		if t != null and t.key != "" and scene != null and is_instance_valid(scene) and scene.get_instance_id() != t.scene_id:
-			_update_player(p)
+		var key = forge_key_of(p.get("held_item"))
+		var had = t != null and t.key != ""
+		if key == "" and not had:
+			continue
+		if t != null and key == t.key:
+			var scene = p.get("item_scene")
+			if scene != null and is_instance_valid(scene) and scene.get_instance_id() == t.scene_id:
+				continue
+		_update_player(p)
 
 func _update_player(p):
 	var pid = p.get_instance_id()
