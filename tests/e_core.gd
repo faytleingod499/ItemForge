@@ -92,7 +92,7 @@ func _init():
 	p.animation_data["state"] = 9
 	yield(wait(0.3), "completed")
 	ck(horn.playing, "foghorn plays when the fish hooks (minigame starts)")
-	ck(abs(horn.unit_db - (-20.0)) < 0.01, "foghorn is twice the amplitude of 0.1.0 (unit_db -14)")
+	ck(abs(horn.unit_db - (-14.0)) < 0.01, "foghorn is twice the amplitude of 0.1.0 (unit_db -14)")
 	horn.stop()
 	yield(wait(0.3), "completed")
 	ck(not horn.playing, "no repeat during the same fight")
