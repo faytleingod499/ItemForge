@@ -2,7 +2,7 @@
 
 Add your own item actions, sounds and styled fishing rods to WEBFISHING with a few lines of code. It sits on top of LureRefreshed. Players without the mod see a normal vanilla rod in your hand.
 
-Includes a working example (the Lighthouse Rod mod, a separate download): red and white striped rod, glowing yellow tip, glowing white line, faint foghorn when a fish is caught.
+Includes a working example (the Lighthouse Rod mod, a separate download): red and white striped rod, glowing yellow tip, glowing white line, faint foghorn when a fish hooks.
 
 Source and the same guide on GitHub: https://github.com/faytleingod499/ItemForge
 
@@ -158,7 +158,7 @@ Forge.register_rod("MyMod", "my_rod", {
 	"fittings": Color(1, 1, 1),
 	"tip": {"color": Color(1, 0.85, 0.2), "energy": 1.4, "range": 3.5, "size": 0.03, "pulse": 0.45},
 	"line": {"color": Color(1, 1, 1), "glow": 2.0},
-	"on_catch": [self, "_on_catch"],
+	"on_bite": [self, "_on_bite"],
 })
 ```
 
@@ -181,14 +181,13 @@ Every key is optional. Leave one out and that part stays vanilla.
 Each hook function receives `ctx`:
 
 ```gdscript
-func _on_catch(ctx):
+func _on_bite(ctx):
 	ctx.sound(foghorn)
-	print("caught ", ctx.fish)
 ```
 
 ### A full example
 
-`source/mods/LighthouseRod/` is a complete working mod: a red-and-white lighthouse rod with a pulsing yellow light on the end, a glowing white line, and a very faint foghorn when a fish is caught. It is about 40 lines. Copy it and change the names.
+`source/mods/LighthouseRod/` is a complete working mod: a red-and-white lighthouse rod with a pulsing yellow light on the end, a glowing white line, and a faint foghorn when a fish hooks. It is about 40 lines. Copy it and change the names.
 
 ---
 

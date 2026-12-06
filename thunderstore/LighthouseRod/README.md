@@ -1,6 +1,6 @@
 # Lighthouse Rod
 
-A red and white striped fishing rod like a lighthouse, with a small yellow light on the end, a glowing white fishing line, and a very faint foghorn when a fish is caught. You get it in your inventory automatically.
+A red and white striped fishing rod like a lighthouse, with a small yellow light on the end, a glowing white fishing line, and a faint foghorn when a fish hooks. You get it in your inventory automatically.
 
 Players without ItemForge see you holding a normal rod.
 

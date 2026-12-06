@@ -5,14 +5,14 @@ An easy layer on top of **LureRefreshed** for WEBFISHING mod makers. Write your 
 * **Guide:** [docs/GUIDE.md](docs/GUIDE.md) (assumes you already know how to use Lure)
 ![The Lighthouse Rod at night](docs/images/lighthouse-rod-night.png)
 
-* **Working example:** [source/mods/LighthouseRod](source/mods/LighthouseRod): a red and white lighthouse rod, with a glowing yellow tip, a glowing white line and a faint foghorn on every catch.
+* **Working example:** [source/mods/LighthouseRod](source/mods/LighthouseRod): a red and white lighthouse rod, with a glowing yellow tip, a glowing white line and a faint foghorn when a fish first hooks.
 
 ```gdscript
 Forge.register_action("MyMod", "ring", self, "_ring")      # your function gets a ctx (player, item, helpers)
-var horn = Forge.register_sound("MyMod", "horn", "mod://horn.ogg", {"volume_db": -24.0})
+var horn = Forge.register_sound("MyMod", "horn", "mod://horn.ogg", {"volume_db": -20.0})
 Forge.register_rod("MyMod", "my_rod", {"shaft": {"colors": [Color.red, Color.white], "bands": 9},
 	"tip": {"color": Color(1, 0.85, 0.2)}, "line": {"color": Color.white, "glow": 2.0},
-	"on_catch": [self, "_on_catch"]})
+	"on_bite": [self, "_on_bite"]})
 ```
 
 ## Layout

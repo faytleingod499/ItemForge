@@ -1,7 +1,7 @@
 extends Node
 # Lighthouse Rod: the example mod for ItemForge. Read it top to bottom, it is the whole recipe for a custom rod:
 #   1. an item file (lighthouse_rod.tres, a copy of a vanilla rod item)  2. Lure.add_content  3. ItemForge.register_rod
-# It also shows a custom sound (the foghorn) and an event hook (on_catch).
+# It also shows a custom sound (the foghorn) and an event hook (on_bite).
 
 const ID = "LighthouseRod"
 const PREFIX = "[LighthouseRod] "
@@ -23,8 +23,8 @@ func _ready():
 		print(PREFIX + "Lure or ItemForge was not found, so the rod was not added.")
 		return
 
-	# 1. the foghorn: very quiet (-24 dB), you only hear it when you are close to the rod's owner
-	foghorn = Forge.register_sound(ID, "foghorn", "mod://foghorn.ogg", {"volume_db": -24.0, "max_distance": 30.0})
+	# 1. the foghorn: faint (-20 dB), you only hear it when you are close to the rod's owner
+	foghorn = Forge.register_sound(ID, "foghorn", "mod://foghorn.ogg", {"volume_db": -20.0, "max_distance": 30.0})
 
 	# 2. add the item through Lure, exactly like any other Lure item (FREE_UNLOCK puts it in your inventory)
 	Lure.add_content(ID, "lighthouse_rod", "mod://lighthouse_rod.tres", [Lure.FLAGS.FREE_UNLOCK])
@@ -38,11 +38,11 @@ func _ready():
 		"tip": {"color": Color(1.0, 0.85, 0.2), "energy": 1.4, "range": 3.5, "size": 0.03, "pulse": 0.45},
 		# a glowing white string
 		"line": {"color": Color(1, 1, 1), "glow": 2.0},
-		# when a fish is caught
-		"on_catch": [self, "_on_catch"],
+		# when a fish first hooks, just before the fishing minigame starts
+		"on_bite": [self, "_on_bite"],
 	})
 	print(PREFIX + "Lighthouse Rod added")
 
-# ItemForge calls this on every player's screen (that has the mod) when the player holding the rod catches a fish.
-func _on_catch(ctx):
+# ItemForge calls this on every player's screen (that has the mod) when the player holding the rod gets a bite.
+func _on_bite(ctx):
 	ctx.sound(foghorn)

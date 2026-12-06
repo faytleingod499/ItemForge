@@ -80,22 +80,34 @@ func _init():
 	yield(wait(0.6), "completed")
 	ck(abs(lights[0].light_energy - e1) > 0.001, "tip light pulses (%.3f -> %.3f)" % [e1, lights[0].light_energy])
 
-	# ---- catch event plays the foghorn ----
+	# ---- the foghorn plays when a fish first hooks (the minigame starts), and at no other time ----
 	var horn = sm.get_node("LighthouseRod_foghorn")
-	ck(not horn.playing, "foghorn is quiet before a catch")
+	ck(not horn.playing, "foghorn is quiet before a bite")
+	p.animation_data["state"] = 6
+	yield(wait(0.3), "completed")
+	ck(not horn.playing, "foghorn does not play on the cast")
+	p.animation_data["state"] = 7
+	yield(wait(0.3), "completed")
+	ck(not horn.playing, "foghorn does not play while waiting")
+	p.animation_data["state"] = 9
+	yield(wait(0.3), "completed")
+	ck(horn.playing, "foghorn plays when the fish hooks (minigame starts)")
+	ck(abs(horn.unit_db - (-20.0)) < 0.01, "foghorn is 50 percent louder than before (unit_db -20)")
+	horn.stop()
+	yield(wait(0.3), "completed")
+	ck(not horn.playing, "no repeat during the same fight")
 	p.animation_data["caught_item"] = {"id": "fish_lake_bass", "size": 30.0}
 	yield(wait(0.3), "completed")
-	ck(horn.playing, "foghorn plays when a fish is caught")
-	ck(abs(horn.unit_db - (-24.0)) < 0.01, "foghorn is very faint (unit_db -24)")
-	horn.stop()
-	yield(wait(0.3), "completed")
-	ck(not horn.playing, "no repeat while the same fish stays caught")
+	ck(not horn.playing, "foghorn does NOT play on the catch")
 	p.animation_data["caught_item"] = {}
+	p.animation_data["state"] = 7
 	yield(wait(0.3), "completed")
-	p.animation_data["caught_item"] = {"id": "fish_lake_bass", "size": 31.0}
+	p.animation_data["state"] = 9
 	yield(wait(0.3), "completed")
-	ck(horn.playing, "plays again for the next catch")
+	ck(horn.playing, "plays again for the next fish")
 	horn.stop()
+	p.animation_data["state"] = 0
+	yield(wait(0.3), "completed")
 
 	# ---- cast / bite hooks and a custom rod def with hooks ----
 	var probe = Probe.new(); root.add_child(probe)
