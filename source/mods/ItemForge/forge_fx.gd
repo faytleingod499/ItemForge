@@ -108,6 +108,14 @@ func _add_parts_reel(parts):
 
 func _split_reel(mi, spec):
 	var src = mi.mesh
+	var cfg0 = spec if typeof(spec) == TYPE_DICTIONARY else {}
+	var cache_key = "reel_mesh_" + str(src.get_instance_id()) + "_" + var2str([typeof(spec), spec if typeof(spec) != TYPE_DICTIONARY else 0, cfg0.get("scale", 1.0), cfg0.get("color", null), cfg0.get("metallic", null), cfg0.get("roughness", null), cfg0.get("mesh", null) != null, typeof(cfg0.get("parts", null)) == TYPE_DICTIONARY])
+	var cached = _shared(cache_key, null)
+	if cached != null and cached.mesh != null:
+		mi.mesh = cached.mesh
+		if cached.center != null and cfg0.get("mesh", null) != null:
+			_add_custom_reel(mi, cfg0["mesh"], cfg0, cached.center, float(cfg0.get("scale", 1.0)))
+		return
 	var guides = src.surface_get_arrays(1)
 	var verts = guides[Mesh.ARRAY_VERTEX]
 	var idx = guides[Mesh.ARRAY_INDEX]
@@ -169,6 +177,7 @@ func _split_reel(mi, spec):
 		mesh.surface_set_material(REEL_SURFACE, m)
 	mesh.custom_aabb = src.get_aabb()
 	mi.mesh = mesh
+	Engine.set_meta("itemforge_" + cache_key, {"mesh": mesh, "center": center})
 
 	if custom != null:
 		_add_custom_reel(mi, custom, cfg, center, scale)
@@ -214,21 +223,41 @@ func _shaft_material(shaft, mi):
 		return m
 	var colors = shaft.get("colors", [Color(0.8, 0.1, 0.1), Color(1, 1, 1)])
 	var sm = ShaderMaterial.new()
-	var sh = Shader.new()
-	sh.code = BAND_SHADER
-	sm.shader = sh
+	sm.shader = _shared("band_shader", funcref(self, "_make_band_shader"))   # one Shader for every rod: a new Shader means a driver recompile (a hitch)
 	sm.set_shader_param("color_a", colors[0])
 	sm.set_shader_param("color_b", colors[1] if colors.size() > 1 else Color(1, 1, 1))
 	sm.set_shader_param("bands", float(shaft.get("bands", 9)))
-	var box = mi.mesh.surface_get_arrays(0)
-	var lo = 1e9
-	var hi = -1e9
-	for v in box[Mesh.ARRAY_VERTEX]:
-		lo = min(lo, v.y)
-		hi = max(hi, v.y)
-	sm.set_shader_param("y_min", lo)
-	sm.set_shader_param("y_max", hi)
+	var range_key = "shaft_y_" + str(mi.mesh.get_instance_id())
+	var yr = _shared(range_key, null)
+	if yr == null:
+		var box = mi.mesh.surface_get_arrays(0)
+		var lo = 1e9
+		var hi = -1e9
+		for v in box[Mesh.ARRAY_VERTEX]:
+			lo = min(lo, v.y)
+			hi = max(hi, v.y)
+		yr = Vector2(lo, hi)
+		Engine.set_meta("itemforge_" + range_key, yr)
+	sm.set_shader_param("y_min", yr.x)
+	sm.set_shader_param("y_max", yr.y)
 	return sm
+
+# Things that are expensive to make and the same every time (the game rebuilds other players' rods every few seconds, and
+# each rebuild restyles them): kept in the Engine's metadata so they are made once per game session.
+func _shared(key, maker):
+	var k = "itemforge_" + key
+	if Engine.has_meta(k):
+		return Engine.get_meta(k)
+	if maker == null:
+		return null
+	var v = maker.call_func()
+	Engine.set_meta(k, v)
+	return v
+
+func _make_band_shader():
+	var sh = Shader.new()
+	sh.code = BAND_SHADER
+	return sh
 
 func _add_tip():
 	var tip = def.get("tip", null)

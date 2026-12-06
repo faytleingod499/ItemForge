@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.2
+* Less work every time the game rebuilds another player's rod (it does that every few seconds): the striped-shaft shader, the shaft's size and the split reel mesh are now made once and reused instead of rebuilt each time.
+* ItemForge now writes a line like "[ItemForge] slow restyle of a held rod: 6.2 ms" to the log whenever it spends more than 4 ms on something (at most 25 lines per session), to help track down frame-rate problems.
+
 ## 0.5.1
 * American English spelling in the guide, messages and comments (color, gray, center). No functional change.
 

@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.5.1"
+const VERSION = "0.5.2"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -305,14 +305,27 @@ func _run_action(target, method, params):
 # Per-frame work: sounds on every player, rod looks, events
 # ---------------------------------------------------------------------------------------------------------------
 
+# Slow work is logged (at most 25 lines per session) so a frame-rate complaint comes with numbers: look for "[ItemForge] slow".
+var _slow_logged = 0
+func _log_slow(what, started):
+	var us = OS.get_ticks_usec() - started
+	if us > 4000 and _slow_logged < 25:
+		_slow_logged += 1
+		print(PREFIX + "slow " + what + ": " + str(snapped_ms(us)) + " ms")
+
+func snapped_ms(us):
+	return stepify(us / 1000.0, 0.1)
+
 func _process(delta):
 	_scan_time += delta
 	if _scan_time >= 0.25:
 		_scan_time = 0.0
 		_players = get_tree().get_nodes_in_group("player")
+	var started = OS.get_ticks_usec()
 	for p in _players:
 		if is_instance_valid(p):
 			_update_player(p)
+	_log_slow("per-frame update", started)
 
 # Right before a frame is drawn: players who just took out one of our items, put it away, or whose item scene was just rebuilt
 # are handled here, so not even one frame shows the plain look-alike (the full update runs in _process).
@@ -430,12 +443,14 @@ func _style_scene(p, scene, def, mod_id = ""):
 	if old != null:
 		scene.remove_child(old)
 		old.queue_free()
+	var started = OS.get_ticks_usec()
 	var fx = Node.new()
 	fx.set_script(ForgeFx)
 	fx.name = "ItemForgeFx"
 	scene.add_child(fx)
 	fx.mod_id = mod_id
 	fx.setup(scene, def)
+	_log_slow("restyle of a held rod", started)
 
 func _style_line(p, t, style):
 	var line = p.get_node_or_null("bobber/line")
