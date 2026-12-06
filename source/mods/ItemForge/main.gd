@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.4.3"
+const VERSION = "0.5.0"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -50,6 +50,10 @@ func _ready():
 	ForgeContext = load("res://mods/ItemForge/context.gd")
 	ActionRelay = load("res://mods/ItemForge/action_relay.gd")
 	ForgeFx = load("res://mods/ItemForge/forge_fx.gd")
+	var settings = Node.new()
+	settings.set_script(load("res://mods/ItemForge/forge_settings.gd"))
+	settings.name = "ForgeSettings"
+	add_child(settings)
 	Lure = get_node_or_null("/root/SulayreLure")
 	var waited = 0
 	while Lure == null and waited < 600:
@@ -99,7 +103,7 @@ func _make_relay(mod_id, action_id, node, method):
 # register_sound("MyMod", "bell", "mod://bell.ogg", {"volume_db": -6.0})
 # Adds a sound to every player's sound manager. Returns the sound id to pass to ctx.sound(id) (it is also usable with
 # the game's own player._sync_sfx(id)). Players without ItemForge simply hear nothing (the game ignores unknown ids).
-# opts: volume_db (0), unit_size (3.0), max_distance (40), bus ("SFX"), pitch (1.0)
+# opts: volume_db (0), unit_size (3.0), max_distance (40), bus ("ItemForge", which the settings slider controls), pitch (1.0)
 func register_sound(mod_id, sound_id, path_or_stream, opts = {}):
 	var stream = path_or_stream
 	if typeof(path_or_stream) == TYPE_STRING:
@@ -399,7 +403,9 @@ func _install_sounds(p):
 		a.unit_size = float(o.get("unit_size", 3.0))
 		a.max_distance = float(o.get("max_distance", 40.0))
 		a.pitch_scale = float(o.get("pitch", 1.0))
-		a.bus = str(o.get("bus", "SFX"))
+		a.bus = str(o.get("bus", "ItemForge"))
+		if AudioServer.get_bus_index(a.bus) == -1:
+			a.bus = "SFX"
 		a.attenuation_filter_cutoff_hz = 8000.0
 		sm.add_child(a)
 

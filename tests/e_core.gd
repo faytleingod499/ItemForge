@@ -42,6 +42,23 @@ func _init():
 	ck(G.item_data[KEY]["file"].item_name == "Lighthouse Rod" and G.item_data[KEY]["file"].icon != null, "item resource loads from the pck (name, icon)")
 	ck(forge.sounds.has("LighthouseRod_foghorn") and forge.sounds["LighthouseRod_foghorn"].stream != null, "foghorn sound loaded from the pck")
 
+	# ---- settings slider ("Item Sound Volume") ----
+	yield(wait(0.5), "completed")
+	var fs = forge.get_node("ForgeSettings")
+	var bi = AudioServer.get_bus_index("ItemForge")
+	ck(bi != -1 and AudioServer.get_bus_send(bi) == "SFX", "audio bus ItemForge exists and feeds SFX")
+	var menu = root.get_node_or_null("OptionsMenu")
+	var row = menu.find_node("ItemForgeVolumeRow", true, false) if menu != null else null
+	ck(row != null and row.get_parent() == menu.find_node("ins_vol", true, false).get_parent(), "slider row added next to Instrument Volume")
+	ck(is_instance_valid(fs._slider) and is_instance_valid(fs._label), "slider and its percent label found")
+	fs._slider.value = 0.5
+	ck(abs(AudioServer.get_bus_volume_db(bi) - linear2db(0.5)) < 0.01, "slider 50% sets the bus volume")
+	ck(fs._label.text == "50%", "percent label follows the slider (%s)" % fs._label.text)
+	fs._slider.value = 0.0
+	ck(AudioServer.get_bus_volume_db(bi) <= -79.0, "slider 0 mutes")
+	var f = File.new(); ck(f.open("user://itemforge_settings.json", File.READ) == OK and "0" in f.get_as_text(), "volume saved to a file"); f.close()
+	fs._slider.value = 1.0
+
 	# ---- the local player ----
 	var p = load("res://Scenes/Entities/Player/player.tscn").instance()
 	root.add_child(p)

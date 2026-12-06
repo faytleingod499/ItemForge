@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0
+* New "Item Sound Volume" slider in the game's settings menu (Main tab, under Instrument Volume). It controls every sound registered with `register_sound`, such as the Lighthouse Rod foghorn and the Magic Rods thunder crack. 0 to 200 percent, saved between sessions. Sounds play on a new audio bus "ItemForge" that feeds the game's SFX bus.
+
 ## 0.4.3
 * Fix: the plain look-alike item (for example the plain rod) could show for a moment when another player took out an ItemForge item. The look is now put on before the first frame.
 
