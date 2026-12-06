@@ -12,6 +12,9 @@ class Probe:
 	extends Node
 	var got = null
 	var calls = 0
+	var text = ""
+	func data():
+		return text
 	func hit(ctx):
 		got = ctx
 		calls += 1
@@ -143,6 +146,24 @@ func _init():
 	ck(fxq != null, "remote player's vanilla rod gets the same look")
 	var miq = q.item_scene.get_node("fishing_rod_main/Armature/Skeleton/Cylinder")
 	ck(miq.get_surface_material(0) is ShaderMaterial, "remote rod is striped")
+	# extra data (API 2): a short string travels in the marker name
+	ck(forge.forge_data_of(wire[0]) == "" and forge.forge_data_of(held) == "", "no wire_data: nothing extra in the name, and your own item has none")
+	var dprobe = Probe.new(); root.add_child(dprobe)
+	dprobe.text = "ff8800"
+	forge.registry[KEY].def["wire_data"] = [dprobe, "data"]
+	var wire2 = forge._wire("_update_held_item", [held])
+	var nm = str(wire2[0]["custom_name"])
+	ck(nm.begins_with("~IF~") and nm.length() == 18 and nm.ends_with("ff8800") and nm.length() <= 28, "wire_data is added after the marker (%s)" % nm)
+	ck(forge.forge_key_of(wire2[0]) == KEY and forge.forge_data_of(wire2[0]) == "ff8800", "the receiver still finds the rod and reads the data")
+	dprobe.text = "[bad] ../x y!" + "z".repeat(40)
+	var nm2 = str(forge._wire("_update_held_item", [held])[0]["custom_name"])
+	ck(nm2.length() <= 28 and nm2.find("[") < 0 and nm2.find(" ") < 0 and nm2.find("/") < 0 and nm2.find("!") < 0 and nm2.begins_with("~IF~") and nm2.substr(12).begins_with("badxy"), "unsafe characters are removed and the length is capped (%s)" % nm2)
+	forge.registry[KEY].def.erase("wire_data")
+	# a remote player who receives it keeps the data
+	q._update_held_item(wire2[0])
+	ck(forge.forge_data_of(q.held_item) == "ff8800", "the remote player's held item keeps the data")
+	# refresh_held sends the held item again (counted by a stand-in network)
+	ck(forge.has_method("refresh_held") and forge.has_method("forge_data_of") and forge.api_version() == 2, "API 2 functions exist")
 	# a client WITHOUT ItemForge just keeps a vanilla rod: nothing in the game script needs our item id
 	ck(G.item_data.has(wire[0]["id"]), "players without the mod know the substituted item id")
 

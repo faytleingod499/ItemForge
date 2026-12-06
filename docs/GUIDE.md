@@ -202,6 +202,20 @@ The third argument is the **vanilla look-alike**: what players without your mod 
 
 How it works: when you hold a modded item, the game's "I am holding this" message is changed on its way out. The modded item is swapped for the vanilla look-alike and a tiny hidden tag is added to its name. ItemForge users read the tag and restyle the item; everyone else just sees the vanilla one. This swap is the one small C# patch that comes with ItemForge.
 
+**Sending a small setting with the item (API 2, version 0.2.0).** If other players should see something that is *your choice* (say, the colour the owner picked), give the rod a `wire_data` function. It returns a short string, and that string rides along in the hidden tag:
+
+```gdscript
+Forge.register_rod("MyMod", "my_rod", {"wire_data": [self, "_my_data"]})
+
+func _my_data():
+    return "ff8800"            # up to 16 characters: letters, digits, _ and -  (anything else is dropped)
+
+# on the screen of another ItemForge player:
+var text = Forge.forge_data_of(player.held_item)    # "ff8800"; "" when there is nothing (or you hold the item yourself)
+```
+
+The game re-sends the item every few seconds, so a changed string reaches others by itself. Call `Forge.refresh_held(player)` (no argument = yourself) right after a change to send it at once. Players without ItemForge never see the data. Keep the string short and treat what you read as untrusted input (check it before you use it).
+
 **Who runs what:**
 
 * **Actions** run only for the player who used the item. Effects that go through `ctx` helpers (sound, face, particles) are sent to everyone.
@@ -232,7 +246,7 @@ How it works: when you hold a modded item, the game's "I am holding this" messag
 
 ---
 
-## 9. Known limits (version 0.1.0)
+## 9. Known limits (version 0.2.0)
 
 * Rods are painted vanilla rods. A completely new 3D rod model is not supported yet.
 * Custom line colour and glow are only seen by players who have ItemForge.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+* **API 2:** a rod can now send a short setting to other ItemForge players with `"wire_data": [node, "method"]` in `register_rod`; read it with `Forge.forge_data_of(held_item)`. `Forge.refresh_held(player)` sends your held item again at once. (Used by MagicRods to show each player's chosen colour.)
+* Nothing changes for mods that do not use it. The C# part is the same as 0.1.0.
+
 ## 0.1.0
 * First release: `register_action` (with ctx), `register_sound`, `register_rod`, `register_item`.
 * Players without the mod see a vanilla rod (small C# patch).

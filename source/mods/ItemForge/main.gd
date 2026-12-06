@@ -10,8 +10,8 @@ extends Node
 #  * players without the mod see a normal vanilla item in your hand (see _wire and the C# part of this mod).
 
 const ID = "ItemForge"
-const VERSION = "0.1.0"
-const API_VERSION = 1
+const VERSION = "0.2.0"
+const API_VERSION = 2
 const PREFIX = "[ItemForge] "
 
 # Players without ItemForge get a vanilla item whose custom_name starts with this; ItemForge users decode it.
@@ -115,6 +115,9 @@ func register_sound(mod_id, sound_id, path_or_stream, opts = {}):
 #   "tip":    {"color": Color, "energy": 1.2, "range": 3.0, "size": 0.03, "pulse": 0.5}  -> light + glowing bead at the tip
 #   "line":   {"color": Color, "glow": 1.5, "width": 1.0}                   -> restyles the fishing line while this rod is held
 #   "on_equip" / "on_unequip" / "on_cast" / "on_bite" / "on_catch": [node, "method"]   (method receives ctx)
+#   "wire_data": [node, "method"]   (API 2) the method returns a short string (letters, digits, _ and -, at most 16 characters)
+#       that travels with the item to other ItemForge players, e.g. a colour. They read it with forge_data_of(held_item).
+#       Players without ItemForge never see it. Call refresh_held(player) after it changes to send it at once.
 #   "fallback": vanilla item id other players see (default "fishing_rod_simple")
 func register_rod(mod_id, item_id, def = {}):
 	var fallback = def.get("fallback", "fishing_rod_simple")
@@ -175,11 +178,51 @@ func _wire(action, params):
 	var entry = registry[id]
 	var out = held.duplicate()
 	out["id"] = entry.fallback
-	out["custom_name"] = MARKER + _hash(id)
+	out["custom_name"] = (MARKER + _hash(id) + _wire_data(entry)).left(MAX_NAME)
 	out["tags"] = []
 	var new_params = params.duplicate()
 	new_params[0] = out
 	return new_params
+
+# The game keeps at most 28 characters of an item name, and removes [ and ]. The marker and hash use 12 of them.
+const MAX_NAME = 28
+
+# Asks the item's "wire_data" function for its extra string and makes it safe to put in the name.
+func _wire_data(entry):
+	var def = entry.def
+	if not def.has("wire_data"):
+		return ""
+	var h = def["wire_data"]
+	if typeof(h) != TYPE_ARRAY or h.size() < 2 or not is_instance_valid(h[0]) or not h[0].has_method(h[1]):
+		return ""
+	var raw = str(h[0].call(h[1]))
+	var clean = ""
+	for i in range(raw.length()):
+		var ch = raw[i]
+		if (ch >= "a" and ch <= "z") or (ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9") or ch == "_" or ch == "-":
+			clean += ch
+	return clean.left(MAX_NAME - MARKER.length() - 8)
+
+# The extra string another ItemForge player attached to the item they hold (see "wire_data"); "" when there is none.
+# Your own held item has none (you know your own settings).
+func forge_data_of(held):
+	if typeof(held) != TYPE_DICTIONARY or held.empty():
+		return ""
+	var cname = str(held.get("custom_name", ""))
+	if not cname.begins_with(MARKER) or forge_key_of(held) == "":
+		return ""
+	return cname.substr(MARKER.length() + 8)
+
+# Sends your held item to the other players again right now (the game does it by itself every few seconds). Use it after
+# the "wire_data" string changed, so others see the change at once.
+func refresh_held(player = null):
+	if player == null:
+		player = local_player()
+	if player == null or not player.get("controlled") or player.held_item.empty():
+		return
+	var net = get_node_or_null("/root/Network")
+	if net != null:
+		net._send_actor_action(player.actor_id, "_update_held_item", [player.held_item], false)
 
 func _call_hook(def, name, player, extra):
 	if not def.has(name):
