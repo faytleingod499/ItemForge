@@ -317,6 +317,14 @@ func _init():
 	p._enter_state(p.STATES.DEFAULT)
 	yield(wait(0.2), "completed")
 
+	# ---- the game rebuilds a held rod every few seconds: the look must be back before the frame is drawn ----
+	var before_scene = p.item_scene
+	p._update_held_item(held.duplicate())
+	ck(p.item_scene != before_scene and p.item_scene.get_node_or_null("ItemForgeFx") == null, "(the game rebuilt the rod: the new scene has no look yet)")
+	forge._pre_draw()
+	ck(p.item_scene.get_node_or_null("ItemForgeFx") != null, "the look is put on a rebuilt rod right before the frame is drawn, without waiting a frame")
+	ck(VisualServer.is_connected("frame_pre_draw", forge, "_pre_draw"), "ItemForge listens to frame_pre_draw")
+
 	# ---- putting the rod away restores the line ----
 	p._update_held_item({"id": "fishing_rod_simple", "ref": 9, "size": 1.0, "quality": 0, "tags": [], "custom_name": ""})
 	yield(wait(0.5), "completed")

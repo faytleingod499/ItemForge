@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.2
+* Fix: when the game rebuilt a held rod (it does this every few seconds for other players), the plain rod and its plain reel could show for one frame before the ItemForge look and reel were put on. The look is now applied right before the frame is drawn.
+
 ## 0.4.1
 * Fix: the YAAM auto-fishing mod did not auto-cast ItemForge rods (YAAM only recognises item ids that start with "fishing_rod"; a registered rod's id is "<mod>.<item>"). ItemForge now casts for its rods itself when YAAM's Autocast is on, using YAAM's own rules (Autocast setting, bait). Auto-reel and auto-mash already worked.
 

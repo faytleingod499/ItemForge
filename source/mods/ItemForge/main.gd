@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.4.1"
+const VERSION = "0.4.2"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -44,6 +44,9 @@ var _scan_time = 0.0
 var _players = []
 
 func _ready():
+	# Also style a rod right before each frame is drawn: the game rebuilds held rods every few seconds, and the new plain
+	# copy must not reach the screen for even one frame before our look (and reel) is put on it.
+	VisualServer.connect("frame_pre_draw", self, "_pre_draw")
 	ForgeContext = load("res://mods/ItemForge/context.gd")
 	ActionRelay = load("res://mods/ItemForge/action_relay.gd")
 	ForgeFx = load("res://mods/ItemForge/forge_fx.gd")
@@ -305,6 +308,16 @@ func _process(delta):
 		_players = get_tree().get_nodes_in_group("player")
 	for p in _players:
 		if is_instance_valid(p):
+			_update_player(p)
+
+# Only players whose rod scene is new since the last look are handled here (the full update runs in _process).
+func _pre_draw():
+	for p in _players:
+		if not is_instance_valid(p):
+			continue
+		var t = tracked.get(p.get_instance_id(), null)
+		var scene = p.get("item_scene")
+		if t != null and t.key != "" and scene != null and is_instance_valid(scene) and scene.get_instance_id() != t.scene_id:
 			_update_player(p)
 
 func _update_player(p):
