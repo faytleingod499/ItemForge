@@ -11,7 +11,7 @@ You still use Lure for everything it already does well (`add_content`, flags, sa
 | `register_rod` | Make a Lure item a styled fishing rod: striped shaft, glowing tip, glowing line, event hooks |
 | `register_item` | The same idea for any other tool, with a look-alike for players who don't have your mod |
 
-This mod was created with the assistance of AI.
+This mod was coded with AI.
 
 ---
 
@@ -217,7 +217,7 @@ How it works: when you hold a modded item, the game's "I am holding this" messag
 3. `Forge.register_rod(...)` with the same item id
 4. Sounds registered with `register_sound`
 5. `Dependencies` in both manifests include ItemForge
-6. Add "This mod was created with the assistance of AI." to your README if AI helped you
+6. Add "This mod was coded with AI." to your README if AI helped you
 
 ---
 

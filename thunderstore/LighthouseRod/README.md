@@ -6,4 +6,4 @@ Players without ItemForge see you holding a normal rod.
 
 It is also the example mod for ItemForge: the code is short and shows how to make your own rod. Source: https://github.com/faytleingod499/ItemForge
 
-This mod was created with the assistance of AI.
+This mod was coded with AI.
