@@ -9,6 +9,6 @@
     "Name": "ItemForge",
     "Author": "Fayt",
     "Version": "0.6.1",
-    "Description": "A library that makes adding actions, rods and sounds to WEBFISHING easy, on top of Lure. Coded with AI."
+    "Description": "Lets mod makers add custom rods, reels, sounds and actions to WEBFISHING. Adds volume and light settings, and stops held items being rebuilt every few seconds (fewer FPS dips). Others see a normal rod. Needs LureRefreshed. Coded with AI."
   }
 }

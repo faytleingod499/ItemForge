@@ -2,6 +2,21 @@
 
 Add your own item actions, sounds and styled fishing rods to WEBFISHING with a few lines of code. It sits on top of LureRefreshed. Players without the mod see a normal vanilla rod in your hand.
 
+## What it does
+
+**For mod makers**
+* Make your own fishing rods: striped or colored shafts, glowing tips, glowing fishing lines, and custom reels (including reels with a spinning crank).
+* Give your items things to do: run your own action when an item is used, or react when a rod is equipped, cast, gets a bite or catches a fish.
+* Add your own sounds that other players with the mod can hear too.
+* Make other tools and items the same way, with a look-alike for players who don't have your mod.
+* Works with the YAAM auto-fishing mod, so your rods can auto-cast like the normal ones.
+
+**For players**
+* An **Item Sound Volume** slider in the settings menu, next to Instrument Volume.
+* An **Item Lights** On/Off switch in the settings menu, for turning off the little lights that rods and other held items give off.
+* Other players' held items no longer flicker or rebuild every few seconds, which also gets rid of small frame-rate hiccups, even with normal items.
+* Nothing breaks for people who don't have the mod. They just see a normal rod.
+
 Includes a working example (the Lighthouse Rod mod, a separate download): red and white striped rod, glowing yellow tip, glowing white line, faint foghorn when a fish hooks.
 
 Source and the same guide on GitHub: https://github.com/faytleingod499/ItemForge
