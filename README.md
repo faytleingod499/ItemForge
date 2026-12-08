@@ -28,6 +28,6 @@ Forge.register_rod("MyMod", "my_rod", {"shaft": {"colors": [Color.red, Color.whi
 
 ## Status
 
-Version 0.1.0. Checked in a test copy of the game's player scene with a stand-in for Lure (41 checks pass, rod looks rendered and reviewed). **Not yet played in the real game with the real Lure, and not yet tested between two real players.** The C# patch is compiled for the first time by GitHub Actions.
+Version 0.6.2, the first release. Tested in a copy of the game's player scene and played in the real game with Lure.
 
 MIT license. This mod was coded with AI.

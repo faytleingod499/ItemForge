@@ -2,7 +2,7 @@
     "name": "ItemForge",
     "version_number": "0.6.2",
     "website_url": "https://github.com/faytleingod499/ItemForge",
-    "description": "Lets mod makers add custom rods, reels, sounds and actions to WEBFISHING. Adds volume and light settings, and stops held items being rebuilt every few seconds (fewer FPS dips). Others see a normal rod. Needs LureRefreshed. Coded with AI.",
+    "description": "Lets mod makers add custom fishing rods (colors, glowing tips and lines, spinning reels), item actions and sounds to WEBFISHING. Adds Item Sound Volume and Item Lights settings. Needs LureRefreshed. Coded with AI.",
     "dependencies": [
         "NotNet-GDWeave-2.0.14",
         "TeamLure-LureRefreshed-4.3.1"

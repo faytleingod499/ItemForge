@@ -14,7 +14,6 @@ Add your own item actions, sounds and styled fishing rods to WEBFISHING with a f
 **For players**
 * An **Item Sound Volume** slider in the settings menu, next to Instrument Volume.
 * An **Item Lights** On/Off switch in the settings menu, for turning off the little lights that rods and other held items give off.
-* Other players' held items no longer flicker or rebuild every few seconds, which also gets rid of small frame-rate hiccups, even with normal items.
 * Nothing breaks for people who don't have the mod. They just see a normal rod.
 
 Includes a working example (the Lighthouse Rod mod, a separate download): red and white striped rod, glowing yellow tip, glowing white line, faint foghorn when a fish hooks.
@@ -231,7 +230,7 @@ The third argument is the **vanilla look-alike**: what players without your mod 
 | ItemForge | Your styled rod, glowing tip and line, and your sounds |
 | No ItemForge | A normal vanilla rod (`fishing_rod_simple`, or your `fallback`) and no custom sounds. No error, no missing item |
 
-How it works: when you hold a modded item, the game's "I am holding this" message is changed on its way out. The modded item is swapped for the vanilla look-alike and a tiny hidden tag is added to its name. ItemForge users read the tag and restyle the item; everyone else just sees the vanilla one. This swap is the main small C# patch that comes with ItemForge. A second one-line patch (0.6.0) stops the game from tearing down and rebuilding other players' held items every few seconds when nothing about them changed (the game's own check for that never works). It only skips when the item is identical and its scene is still alive, and it does nothing else.
+How it works: when you hold a modded item, the game's "I am holding this" message is changed on its way out. The modded item is swapped for the vanilla look-alike and a tiny hidden tag is added to its name. ItemForge users read the tag and restyle the item; everyone else just sees the vanilla one. This swap is the main small C# patch that comes with ItemForge. A second one-line patch stops the game from tearing down and rebuilding other players' held items every few seconds when nothing about them changed (the game's own check for that never works). It only skips when the item is identical and its scene is still alive, and it does nothing else.
 
 **Custom reels (API 3, version 0.3.0).** The reel is part of the rod model, so a rod that only repaints the shaft keeps the game's gray reel. Add a `reel` key to change it:
 
@@ -307,7 +306,7 @@ The game re-sends the item every few seconds, so a changed string reaches others
 
 ---
 
-## 9. Known limits (version 0.4.0)
+## 9. Known limits
 
 * Rods are painted vanilla rods. A completely new 3D rod model is not supported yet.
 * Custom line color and glow are only seen by players who have ItemForge.
