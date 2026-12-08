@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.6.2"
+const VERSION = "0.6.3"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
