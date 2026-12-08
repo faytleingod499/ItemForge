@@ -12,7 +12,7 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.6.1"
+const VERSION = "0.6.2"
 const API_VERSION = 4
 const PREFIX = "[ItemForge] "
 
@@ -335,7 +335,30 @@ func _set_lights(n, on):
 	for c in n.get_children():
 		_set_lights(c, on)
 
+# The game starts closing about half a second before it really exits (it tells the network, removes the players, then quits).
+# From that moment we do nothing more: no per-frame updates, no pre-draw step, nothing touching players that are being removed.
+var quitting = false
+
+func _notification(what):
+	if what == MainLoop.NOTIFICATION_WM_QUIT_REQUEST:
+		_stop_for_quit()
+
+func _exit_tree():
+	_stop_for_quit()
+
+func _stop_for_quit():
+	quitting = true
+	# The cached rod meshes and shaders live in Engine metadata, which is only cleared after the graphics system has shut down;
+	# freeing them that late crashed the game on quit whenever a modded rod had been out. Let go of them now.
+	for k in Engine.get_meta_list():
+		if str(k).begins_with("itemforge_"):
+			Engine.remove_meta(k)
+	if VisualServer.is_connected("frame_pre_draw", self, "_pre_draw"):
+		VisualServer.disconnect("frame_pre_draw", self, "_pre_draw")
+
 func _process(delta):
+	if quitting:
+		return
 	_light_time += delta
 	if _light_time >= 0.5:
 		_light_time = 0.0
@@ -375,6 +398,8 @@ func _same_held(p, new):
 # Right before a frame is drawn: players who just took out one of our items, put it away, or whose item scene was just rebuilt
 # are handled here, so not even one frame shows the plain look-alike (the full update runs in _process).
 func _pre_draw():
+	if quitting:
+		return
 	for p in _players:
 		if not is_instance_valid(p):
 			continue

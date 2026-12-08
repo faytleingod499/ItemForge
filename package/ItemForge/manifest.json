@@ -8,7 +8,7 @@
   "Metadata": {
     "Name": "ItemForge",
     "Author": "Fayt",
-    "Version": "0.6.1",
+    "Version": "0.6.2",
     "Description": "Lets mod makers add custom rods, reels, sounds and actions to WEBFISHING. Adds volume and light settings, and stops held items being rebuilt every few seconds (fewer FPS dips). Others see a normal rod. Needs LureRefreshed. Coded with AI."
   }
 }
