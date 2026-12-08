@@ -284,5 +284,3 @@ The game re-sends the item every few seconds, so a changed string reaches others
 
 * Rods are painted vanilla rods. A completely new 3D rod model is not supported yet.
 * Custom line color and glow are only seen by players who have ItemForge.
-* This version was built and checked in a test copy of the game's player scene with a stand-in for Lure. It has not yet been played in the real game with the real Lure, or tested between two real players.
-* The C# part is built by GitHub Actions and has not been compiled by its author's tools before the first build.
