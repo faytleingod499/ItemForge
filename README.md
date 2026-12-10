@@ -28,6 +28,6 @@ Forge.register_rod("MyMod", "my_rod", {"shaft": {"colors": [Color.red, Color.whi
 
 ## Status
 
-Version 0.6.3. Tested in a copy of the game's player scene and played in the real game with Lure.
+Version 0.7.0. Tested in a copy of the game's player scene and played in the real game with Lure.
 
 MIT license. This mod was coded with AI.

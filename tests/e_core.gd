@@ -129,6 +129,28 @@ func _init():
 	p.animation_data["state"] = 0
 	yield(wait(0.3), "completed")
 
+	# ---- looping sounds ----
+	var lid = forge.register_sound("LoopTest", "hum", forge.sounds["LighthouseRod_foghorn"].stream, {"loop": true})
+	ck(lid == "LoopTest_hum" and forge.sounds[lid].stream.loop == true, "loop option turns looping on")
+	ck(forge.sounds["LighthouseRod_foghorn"].stream.loop == false, "the original stream is not changed")
+	var plain_id = forge.register_sound("LoopTest", "plain", forge.sounds["LighthouseRod_foghorn"].stream, {})
+	yield(wait(0.3), "completed")
+	ck(sm.has_node("LoopTest_hum") and sm.has_node("LoopTest_hum_stop"), "loop sound gets its stop node")
+	ck(not sm.has_node("LoopTest_plain_stop"), "a normal sound gets no stop node")
+	p._play_sfx(lid)
+	yield(wait(0.2), "completed")
+	ck(sm.get_node(lid).playing, "loop sound plays")
+	var ctxl = load("res://mods/ItemForge/context.gd").new()
+	ctxl.player = p; ctxl.synced = false
+	ctxl.stop_sound(lid)
+	ck(not sm.get_node(lid).playing, "ctx.stop_sound stops it")
+	p._play_sfx(lid)
+	p._update_held_item({"id": "fishing_rod_simple", "ref": 9, "size": 1.0, "quality": 0, "tags": [], "custom_name": ""})
+	yield(wait(0.5), "completed")
+	ck(not sm.get_node(lid).playing, "putting the item away stops it")
+	p._update_held_item(held.duplicate())
+	yield(wait(0.3), "completed")
+
 	# ---- cast / bite hooks and a custom rod def with hooks ----
 	var probe = Probe.new(); root.add_child(probe)
 	forge.registry[KEY].def["on_cast"] = [probe, "hit"]
@@ -180,7 +202,7 @@ func _init():
 	q._update_held_item(wire2[0])
 	ck(forge.forge_data_of(q.held_item) == "ff8800", "the remote player's held item keeps the data")
 	# refresh_held sends the held item again (counted by a stand-in network)
-	ck(forge.has_method("refresh_held") and forge.has_method("forge_data_of") and forge.api_version() == 4, "API 4 (reel parts) and API 2 functions exist")
+	ck(forge.has_method("refresh_held") and forge.has_method("forge_data_of") and forge.api_version() == 5, "API 5 (looping sounds), reel parts and API 2 functions exist")
 	# a client WITHOUT ItemForge just keeps a vanilla rod: nothing in the game script needs our item id
 	ck(G.item_data.has(wire[0]["id"]), "players without the mod know the substituted item id")
 

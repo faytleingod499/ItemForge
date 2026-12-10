@@ -12,8 +12,8 @@ extends Node
 var reels = {}
 
 const ID = "ItemForge"
-const VERSION = "0.6.3"
-const API_VERSION = 4
+const VERSION = "0.7.0"
+const API_VERSION = 5
 const PREFIX = "[ItemForge] "
 
 # Players without ItemForge get a vanilla item whose custom_name starts with this; ItemForge users decode it.
@@ -27,6 +27,7 @@ const STATE_FISHING_STRUGGLE = 9
 var ForgeContext = null
 var ActionRelay = null
 var ForgeFx = null
+var LoopStop = null
 
 var Lure = null
 
@@ -50,6 +51,7 @@ func _ready():
 	ForgeContext = load("res://mods/ItemForge/context.gd")
 	ActionRelay = load("res://mods/ItemForge/action_relay.gd")
 	ForgeFx = load("res://mods/ItemForge/forge_fx.gd")
+	LoopStop = load("res://mods/ItemForge/loop_stop.gd")
 	var settings = Node.new()
 	settings.set_script(load("res://mods/ItemForge/forge_settings.gd"))
 	settings.name = "ForgeSettings"
@@ -103,7 +105,9 @@ func _make_relay(mod_id, action_id, node, method):
 # register_sound("MyMod", "bell", "mod://bell.ogg", {"volume_db": -6.0})
 # Adds a sound to every player's sound manager. Returns the sound id to pass to ctx.sound(id) (it is also usable with
 # the game's own player._sync_sfx(id)). Players without ItemForge simply hear nothing (the game ignores unknown ids).
-# opts: volume_db (0), unit_size (3.0), max_distance (40), bus ("ItemForge", which the settings slider controls), pitch (1.0)
+# opts: volume_db (0), unit_size (3.0), max_distance (40), bus ("ItemForge", which the settings slider controls), pitch (1.0),
+#       loop (false): true makes it repeat until stopped. Start it with ctx.sound(id), stop it with ctx.stop_sound(id).
+#       A looping sound also stops by itself when the player puts the item away.
 func register_sound(mod_id, sound_id, path_or_stream, opts = {}):
 	var stream = path_or_stream
 	if typeof(path_or_stream) == TYPE_STRING:
@@ -112,9 +116,32 @@ func register_sound(mod_id, sound_id, path_or_stream, opts = {}):
 		print(PREFIX + "register_sound: could not load " + str(path_or_stream))
 		return ""
 	var node_name = (mod_id + "_" + sound_id).replace(".", "_")
+	if opts.get("loop", false):
+		stream = _looping_copy(stream)
 	sounds[node_name] = {"stream": stream, "mod": mod_id, "opts": opts}
 	sounds_version += 1
 	return node_name
+
+func _looping_copy(stream):
+	var c = stream.duplicate()
+	if c is AudioStreamSample:
+		c.loop_mode = AudioStreamSample.LOOP_FORWARD
+		c.loop_begin = 0
+		var bytes = 2 if c.format == AudioStreamSample.FORMAT_16_BITS else 1
+		if c.stereo: bytes *= 2
+		c.loop_end = c.data.size() / bytes
+	elif "loop" in c:
+		c.loop = true
+	return c
+
+# Stops every looping sound of one player (used when the item is put away).
+func _stop_loops(p):
+	var sm = p.get_node_or_null("sound_manager")
+	if sm == null:
+		return
+	for node_name in sounds.keys():
+		if sounds[node_name].opts.get("loop", false) and sm.has_node(node_name):
+			sm.get_node(node_name).stop()
 
 # register_rod("MyMod", "my_rod", {...}) after Lure.add_content(...) has registered the item "my_rod".
 # The rod item keeps the game's own action ("_cast_fishing_rod") so it fishes like a normal rod.
@@ -427,6 +454,7 @@ func _update_player(p):
 	var key = forge_key_of(p.held_item)
 	if key != t.key:
 		if t.key != "":
+			_stop_loops(p)
 			_call_hook(registry[t.key].def, "on_unequip", p, {})
 			_clear_line(p, t)
 		t.key = key
@@ -491,6 +519,12 @@ func _install_sounds(p):
 			a.bus = "SFX"
 		a.attenuation_filter_cutoff_hz = 8000.0
 		sm.add_child(a)
+		if o.get("loop", false):
+			var st = Node.new()
+			st.set_script(LoopStop)
+			st.name = node_name + "_stop"
+			st.target = node_name
+			sm.add_child(st)
 
 func _swap_scene_if_needed(p, key):
 	var data = Globals.item_data.get(key, null)

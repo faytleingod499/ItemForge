@@ -28,6 +28,10 @@ func sound(id, pitch = 1.0, delay = 0.0):
 	else:
 		player._play_sfx(id, null, pitch)
 
+# Stop a looping sound (one registered with {"loop": true}). Everyone who heard it start hears it stop.
+func stop_sound(id):
+	sound(str(id) + "_stop")
+
 # Change the face: "strum", "angry", ... (the game's own face emotes)
 func face(emotion):
 	if player == null:

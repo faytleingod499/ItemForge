@@ -1,6 +1,6 @@
 {
     "name": "ItemForge",
-    "version_number": "0.6.3",
+    "version_number": "0.7.0",
     "website_url": "https://github.com/faytleingod499/ItemForge",
     "description": "Lets mod makers add custom fishing rods (colors, glowing tips and lines, spinning reels), item actions and sounds to WEBFISHING. Adds Item Sound Volume and Item Lights settings. Needs LureRefreshed. Coded with AI.",
     "dependencies": [

@@ -102,6 +102,7 @@ Add the item with Lure as usual: `Lure.add_content("MyMod", "bell", "mod://bell.
 | Helper | What it does |
 |---|---|
 | `ctx.sound(id, pitch = 1.0, delay = 0.0)` | Play a sound by id |
+| `ctx.stop_sound(id)` | Stop a looping sound |
 | `ctx.face(emotion)` | Change the face (`"strum"`, `"angry"`, ...) |
 | `ctx.bounce(amount = 0.14)` | Body bounce, about 0.05 (tiny) to 0.3 (big) |
 | `ctx.particle(id, offset, is_global = false)` | Spawn a game particle |
@@ -118,11 +119,13 @@ var bell = Forge.register_sound("MyMod", "bell", "mod://bell.ogg", {"volume_db":
 # later: ctx.sound(bell)
 ```
 
-`register_sound` returns the sound id. Options (all optional): `volume_db` (0), `unit_size` (3.0), `max_distance` (40), `bus` (default: ItemForge's own bus, see below), `pitch` (1.0). You can also pass an `AudioStream` you built in code instead of a path.
+`register_sound` returns the sound id. Options (all optional): `volume_db` (0), `unit_size` (3.0), `max_distance` (40), `bus` (default: ItemForge's own bus, see below), `pitch` (1.0), `loop` (false). You can also pass an `AudioStream` you built in code instead of a path.
 
 **Players get a volume slider.** ItemForge adds an "Item Sound Volume" slider to the game's settings menu (Main tab, under Instrument Volume). Every sound you register plays on an audio bus called `ItemForge` (which feeds the game's `SFX` bus, so Sound Effect Volume still applies too), so your sounds follow that slider automatically. You do not need to do anything. The setting is saved by ItemForge. Right under it is an "Item Lights" On/Off switch: Off hides every small light that held items carry (ItemForge rods and lights other mods add to held items, such as the Lightning Rod's). Lights can be costly in busy areas because each one makes the game draw nearby scenery again. If you set `bus` to something else yourself, that sound ignores the slider.
 
 Sounds are 3D: they fade with distance from the player who made them. A faint ambient sound is a low `volume_db` such as `-24`.
+
+**Looping sounds.** Register with `{"loop": true}` and the sound repeats until you stop it: start it with `ctx.sound(id)` and stop it with `ctx.stop_sound(id)`. Both reach every player, like any other sound. A looping sound also stops by itself when the player puts the item away. Use `ctx.sound` only once to start it; playing it again restarts it.
 
 **Players without ItemForge** hear nothing and get no error, because the game ignores sound ids it does not know.
 
